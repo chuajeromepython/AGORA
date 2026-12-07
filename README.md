@@ -33,12 +33,11 @@ cd AGORA
 cd backend
 pip install -r requirements-dev.txt
 copy .env.example .env
-python -m scripts.seed
 ```
 - `copy .env.example .env` makes your own local settings file. It is ignored
   by Git, so it never gets uploaded. On Mac/Linux use `cp` instead of `copy`.
-- `python -m scripts.seed` creates a local database file (`agora.db`) with
-  four dev accounts. You should see four `created:` lines.
+- The local database file (`agora.db`) is created automatically the first
+  time the backend starts. There are no accounts yet.
 - A virtual environment (`python -m venv .venv`) is optional. Use one if you
   have other Python projects that might clash.
 
@@ -69,8 +68,7 @@ You should see `Local: http://localhost:5173/`.
 - http://localhost:5173 shows **AGORA** with **Frontend: running** and
   **Backend: online** in green.
 - http://localhost:8000/api/health shows `{"status":"ok","app":"AGORA"}`.
-- http://localhost:8000/docs shows the interactive API page, where you can
-  try the login endpoint with the dev accounts below.
+- http://localhost:8000/docs shows the interactive API page.
 
 If it says **Backend: offline**, the backend terminal is not running. Start
 Terminal 1 again.
@@ -82,26 +80,13 @@ pytest
 ```
 You should see `5 passed`.
 
-## Dev accounts (DEV ONLY)
-Created by the seed script. Password for all: `agora123`
-
-| Email | Role |
-|---|---|
-| admin@agora.dev | super_admin |
-| dean@agora.dev | college_admin |
-| teacher@agora.dev | teacher |
-| student@agora.dev | student |
-
-These passwords are public. Never use them in a real deployment.
-
 ## Troubleshooting
 | Problem | Fix |
 |---|---|
-| `Could not open requirements file` or `No module named scripts` | You are in the wrong folder. Run `cd backend` first. |
+| `Could not open requirements file` or `No module named app` | You are in the wrong folder. Run `cd backend` first. |
 | Page says **Backend: offline** | Start the backend in its own terminal (Terminal 1 above). |
 | `pip` / `python` not recognized | Python is not on PATH. Reinstall and tick "Add to PATH". |
 | `uvicorn` not recognized | Run it as `python -m uvicorn app.main:app --reload`. |
-| Login says "Invalid email or password" | Run `python -m scripts.seed` in the `backend` folder. |
 | Port 8000 or 5173 already in use | Close the other program using it, or restart the computer. |
 | `LF will be replaced by CRLF` warnings in Git | Harmless on Windows. Ignore them. |
 | `git commit` asks who you are | Run `git config --global user.name "Your Name"` and `git config --global user.email "you@example.com"`, then commit again. |
@@ -114,7 +99,6 @@ backend/
     core/          settings, database connection, password hashing + tokens
     models/        database tables (User and Role so far)
     api/           routes: auth (login), admin, and deps.py (role checks)
-  scripts/seed.py  creates the dev accounts
   tests/           automated tests
 frontend/
   src/App.jsx      the status page
