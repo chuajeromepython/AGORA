@@ -1,0 +1,12 @@
+# OPTIONAL: PostgreSQL for the team. Not needed for quick start (SQLite is the default).
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: agora
+      POSTGRES_PASSWORD: agora_dev
+      POSTGRES_DB: agora
+    ports: ["5432:5432"]
+    volumes: [agora_pgdata:/var/lib/postgresql/data]
+volumes:
+  agora_pgdata:

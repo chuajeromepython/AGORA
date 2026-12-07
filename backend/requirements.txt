@@ -1,0 +1,20 @@
+# AGORA backend - Python 3.11 or 3.12
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.32
+python-multipart>=0.0.12
+pydantic[email]>=2.9
+pydantic-settings>=2.6
+
+# Database
+sqlalchemy>=2.0,<2.1
+alembic>=1.14
+psycopg[binary]>=3.2        # only used when DATABASE_URL points to PostgreSQL
+
+# Auth
+argon2-cffi>=23.1
+pyjwt>=2.9
+
+# --- Add later as modules are built ---
+# openpyxl      (E-Class Record Excel export)
+# python-docx   (NoteBook Word export)
+# pillow        (answer-sheet images)
