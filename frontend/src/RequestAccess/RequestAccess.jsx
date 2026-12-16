@@ -1,0 +1,394 @@
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import api from "../api";
+
+// Replace with the real duration (for example "90 days") before publishing.
+const RETENTION_PERIOD = "[RETENTION PERIOD]";
+
+const initialForm = {
+  heiName: "",
+  heiCode: "",
+  noHeiCode: false,
+  type: "",
+  email: "",
+  contactNumber: "",
+  address: "",
+  website: "",
+  region: "",
+  authorized: false,
+};
+
+// Distinct values of the "Type" column in hei.xlsx
+const HEI_TYPES = [
+  "Chartered State College/University (Main)",
+  "Chartered State College/University (Satellite Campus)",
+  "Ched-Supervised Institution",
+  "Local Government College/University",
+  "Private Non-Sectarian Foundation",
+  "Private Non-Sectarian Non-Stock",
+  "Private Non-Sectarian Stock",
+  "Private Non-Stock Non-Profit Corporation",
+  "Private Sectarian Foundation",
+  "Private Sectarian Non-Stock",
+  "Private Sectarian Stock",
+  "Others, Please Specify",
+];
+
+const inputClass =
+  "h-11 w-full rounded-lg border border-gray-300 bg-white px-3.5 text-sm text-gray-900 placeholder:text-gray-400 transition focus:border-green-800 focus:outline-none focus:ring-2 focus:ring-lime-400/60 disabled:cursor-not-allowed disabled:opacity-50";
+
+const labelClass = "mb-1.5 block text-sm font-semibold text-gray-900";
+
+function Field({ id, label, optional = false, children }) {
+  return (
+    <div>
+      <label htmlFor={id} className={labelClass}>
+        {label}
+        {optional && (
+          <span className="ml-1 text-xs font-normal text-gray-500">(optional)</span>
+        )}
+      </label>
+      {children}
+    </div>
+  );
+}
+
+export default function RequestAccess() {
+  const [form, setForm] = useState(initialForm);
+  const [submitting, setSubmitting] = useState(false);
+  const [status, setStatus] = useState(null); // { type: "success" | "error", message }
+  const [showConfirm, setShowConfirm] = useState(false);
+
+  const update = (e) => {
+    const { name, type, value, checked } = e.target;
+    setForm((f) => ({ ...f, [name]: type === "checkbox" ? checked : value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setStatus(null);
+
+    if (!form.authorized) {
+      setStatus({
+        type: "error",
+        message: "Please confirm that you are authorized to make this request.",
+      });
+      return;
+    }
+
+    const payload = {
+      heiName: form.heiName,
+      heiCode: form.noHeiCode ? "" : form.heiCode,
+      type: form.type,
+      email: form.email,
+      contactNumber: form.contactNumber,
+      address: form.address,
+      website: form.website,
+      region: form.region,
+    };
+
+    try {
+      setSubmitting(true);
+      const { data } = await api.post("/access-requests/check", payload);
+      if (data.matched) {
+        setShowConfirm(true);
+        setForm(initialForm);
+      } else {
+        setStatus({
+          type: "error",
+          message:
+            "We couldn’t match your details with our list of schools. Please check them against the CHED list and try again.",
+        });
+      }
+    } catch (err) {
+      setStatus({
+        type: "error",
+        message: "We could not submit your request. Please try again.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <main className="min-h-screen bg-white text-gray-900 lg:grid lg:grid-cols-2">
+      {/* LEFT: moving graphic (placeholder, add the animation later) */}
+      <aside
+        aria-hidden="true"
+        className="hidden items-center justify-center bg-lime-50 lg:flex"
+      >
+        {/* TODO: drop the animated graphic here, e.g.
+            <img src={requestAnimation} alt="" className="w-4/5 max-w-xl" /> */}
+      </aside>
+
+      {/* RIGHT: form */}
+      <section className="flex justify-center px-5 py-8 sm:px-10 sm:py-12">
+        <div className="w-full max-w-lg">
+          {/* Back link */}
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-sm font-medium text-green-900 hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-lime-300 text-green-900">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M13 8H3m0 0 4-4M3 8l4 4"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+            Back to Home Page
+          </Link>
+
+          {/* Heading */}
+          <h1 className="mt-8 text-3xl font-bold tracking-tight text-black sm:text-4xl">
+            Request <span className="text-lime-500">School</span> Access
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-gray-600">
+            For authorized school staff. We confirm every request with the school
+            before creating an account.
+          </p>
+          <hr className="mt-5 border-gray-200" />
+
+          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+            <Field id="heiName" label="HEI Name">
+              <input
+                id="heiName"
+                name="heiName"
+                type="text"
+                value={form.heiName}
+                onChange={update}
+                required
+                className={inputClass}
+              />
+            </Field>
+
+            <Field id="heiCode" label="HEI Code">
+              <input
+                id="heiCode"
+                name="heiCode"
+                type="text"
+                value={form.noHeiCode ? "" : form.heiCode}
+                onChange={update}
+                disabled={form.noHeiCode}
+                required={!form.noHeiCode}
+                placeholder={form.noHeiCode ? "No HEI code" : ""}
+                className={inputClass}
+              />
+            </Field>
+
+            <label className="-mt-2 flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+              <input
+                type="checkbox"
+                name="noHeiCode"
+                checked={form.noHeiCode}
+                onChange={update}
+                className="h-4 w-4 rounded accent-green-900"
+              />
+              My school has no HEI code
+            </label>
+
+            <Field id="type" label="Type">
+              <div className="relative">
+                <select
+                  id="type"
+                  name="type"
+                  value={form.type}
+                  onChange={update}
+                  required
+                  className={`${inputClass} appearance-none pr-10 ${form.type === "" ? "text-gray-400" : ""
+                    }`}
+                >
+                  <option value="" disabled>
+                    Select institution type
+                  </option>
+                  {HEI_TYPES.map((t) => (
+                    <option key={t} value={t} className="text-gray-900">
+                      {t}
+                    </option>
+                  ))}
+                </select>
+                <svg
+                  className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-500"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="m4 6 4 4 4-4"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+            </Field>
+
+            <Field id="email" label="Email">
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                value={form.email}
+                onChange={update}
+                required
+                className={inputClass}
+              />
+            </Field>
+
+            <Field id="contactNumber" label="Contact Number">
+              <input
+                id="contactNumber"
+                name="contactNumber"
+                type="tel"
+                autoComplete="tel"
+                value={form.contactNumber}
+                onChange={update}
+                required
+                className={inputClass}
+              />
+            </Field>
+
+            <Field id="address" label="Address">
+              <input
+                id="address"
+                name="address"
+                type="text"
+                autoComplete="street-address"
+                value={form.address}
+                onChange={update}
+                required
+                className={inputClass}
+              />
+            </Field>
+
+            <Field id="website" label="Website" optional>
+              <input
+                id="website"
+                name="website"
+                type="url"
+                value={form.website}
+                onChange={update}
+                placeholder="https://"
+                className={inputClass}
+              />
+            </Field>
+
+            <Field id="region" label="Region">
+              <input
+                id="region"
+                name="region"
+                type="text"
+                value={form.region}
+                onChange={update}
+                required
+                placeholder="e.g. Region I"
+                className={inputClass}
+              />
+            </Field>
+
+            {/* Authorization */}
+            <label className="flex cursor-pointer items-start gap-3 pt-1 text-xs leading-relaxed text-gray-600">
+              <input
+                type="checkbox"
+                name="authorized"
+                checked={form.authorized}
+                onChange={update}
+                className="mt-0.5 h-4 w-4 shrink-0 rounded accent-green-900"
+              />
+              <span>
+                I am authorized to make this request. I agree that my details and
+                documents will be used to verify it, including by contacting my
+                school, and deleted after {RETENTION_PERIOD}.
+              </span>
+            </label>
+
+            {status && (
+              <p
+                role="status"
+                className={`rounded-lg px-3.5 py-2.5 text-sm font-medium ${status.type === "success"
+                  ? "bg-lime-100 text-green-900"
+                  : "bg-red-100 text-red-800"
+                  }`}
+              >
+                {status.message}
+              </p>
+            )}
+
+            <div className="flex justify-center">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex items-center gap-3 rounded-lg bg-green-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {submitting ? "Submitting..." : "Submit Request"}
+                <span
+                  className="flex h-6 w-6 items-center justify-center rounded-full bg-lime-300"
+                  aria-hidden="true"
+                >
+                  <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
+                    <path
+                      d="M3 11 11 3M5 3h6v6"
+                      stroke="#14532d"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
+              </button>
+            </div>
+          </form>
+
+          <p className="mt-10 border-t border-gray-200 pt-4 text-center text-xs text-gray-500">
+            &copy;{new Date().getFullYear()} AGORA. All rights reserved.
+          </p>
+        </div>
+      </section>
+
+      {/* Confirmation dialog */}
+      {showConfirm && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-5"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="confirm-title"
+        >
+          <div className="w-full max-w-sm rounded-2xl bg-white p-8 text-center shadow-xl">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-lime-300">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="m5 12.5 4.5 4.5L19 7.5"
+                  stroke="#14532d"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+            <h2 id="confirm-title" className="mt-4 text-2xl font-bold text-black">
+              Got it!
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-gray-600">
+              We&rsquo;ve sent you an email to confirm your institution&rsquo;s identity.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowConfirm(false)}
+              className="mt-6 rounded-lg bg-green-900 px-8 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}
