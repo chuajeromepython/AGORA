@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import api from "../api";
 
 // Replace with the real duration (for example "90 days") before publishing.
-const RETENTION_PERIOD = "[RETENTION PERIOD]";
+const RETENTION_PERIOD = "30 days";
 
 const initialForm = {
   heiName: "",
@@ -58,6 +58,19 @@ export default function RequestAccess() {
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState(null); // { type: "success" | "error", message }
   const [showConfirm, setShowConfirm] = useState(false);
+  const [step, setStep] = useState("main"); // "main" | "supplement"
+  const [missing, setMissing] = useState([]); // details our list lacks for the matched school
+
+  const handleSupplementSubmit = (e) => {
+    e.preventDefault();
+    // TODO: send the final request (form + supplied details) to the backend.
+    // Details typed here are NOT verified against the HEI list, so flag them for review.
+    console.log("Supplemented request:", { ...form, supplied: missing });
+    setShowConfirm(true);
+    setForm(initialForm);
+    setMissing([]);
+    setStep("main");
+  };
 
   const update = (e) => {
     const { name, type, value, checked } = e.target;
@@ -90,7 +103,10 @@ export default function RequestAccess() {
     try {
       setSubmitting(true);
       const { data } = await api.post("/access-requests/check", payload);
-      if (data.matched) {
+      if (data.matched && data.missing && data.missing.length > 0) {
+        setMissing(data.missing);
+        setStep("supplement");
+      } else if (data.matched) {
         setShowConfirm(true);
         setForm(initialForm);
       } else {
@@ -151,9 +167,11 @@ export default function RequestAccess() {
             For authorized school staff. We confirm every request with the school
             before creating an account.
           </p>
-          <hr className="mt-5 border-gray-200" />
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+          <form
+            onSubmit={handleSubmit}
+            className={`mt-6 space-y-5 ${step === "main" ? "" : "hidden"}`}
+          >
             <Field id="heiName" label="HEI Name">
               <input
                 id="heiName"
@@ -238,9 +256,11 @@ export default function RequestAccess() {
                 autoComplete="email"
                 value={form.email}
                 onChange={update}
-                required
                 className={inputClass}
               />
+              <p className="mt-1.5 text-xs text-gray-500">
+                Your school&rsquo;s official email, if you know it.
+              </p>
             </Field>
 
             <Field id="contactNumber" label="Contact Number">
@@ -251,9 +271,11 @@ export default function RequestAccess() {
                 autoComplete="tel"
                 value={form.contactNumber}
                 onChange={update}
-                required
                 className={inputClass}
               />
+              <p className="mt-1.5 text-xs text-gray-500">
+                Your school&rsquo;s official contact number, if you know it.
+              </p>
             </Field>
 
             <Field id="address" label="Address">
@@ -347,7 +369,92 @@ export default function RequestAccess() {
             </div>
           </form>
 
-          <p className="mt-10 border-t border-gray-200 pt-4 text-center text-xs text-gray-500">
+          {/* On-the-go form: details our official list is missing for this school */}
+          <form
+            onSubmit={handleSupplementSubmit}
+            className={`mt-6 space-y-5 ${step === "supplement" ? "" : "hidden"}`}
+          >
+            <div className="rounded-lg bg-lime-50 px-4 py-3 text-sm leading-relaxed text-green-900">
+              We found <span className="font-semibold">{form.heiName}</span>, but our
+              official list is missing some of its details. Please fill them in below.
+            </div>
+
+            {missing.includes("email") && (
+              <Field id="supEmail" label="Email">
+                <input
+                  id="supEmail"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  value={form.email}
+                  onChange={update}
+                  required={step === "supplement"}
+                  className={inputClass}
+                />
+              </Field>
+            )}
+
+            {missing.includes("contactNumber") && (
+              <Field id="supContact" label="Contact Number">
+                <input
+                  id="supContact"
+                  name="contactNumber"
+                  type="tel"
+                  autoComplete="tel"
+                  value={form.contactNumber}
+                  onChange={update}
+                  required={step === "supplement"}
+                  className={inputClass}
+                />
+              </Field>
+            )}
+
+            {missing.includes("website") && (
+              <Field id="supWebsite" label="Website" optional>
+                <input
+                  id="supWebsite"
+                  name="website"
+                  type="url"
+                  value={form.website}
+                  onChange={update}
+                  placeholder="https://"
+                  className={inputClass}
+                />
+              </Field>
+            )}
+
+            <div className="flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setStep("main")}
+                className="rounded-lg border border-gray-300 bg-white px-6 py-3 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2"
+              >
+                Back
+              </button>
+              <button
+                type="submit"
+                className="inline-flex items-center gap-3 rounded-lg bg-green-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2"
+              >
+                Submit Request
+                <span
+                  className="flex h-6 w-6 items-center justify-center rounded-full bg-lime-300"
+                  aria-hidden="true"
+                >
+                  <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
+                    <path
+                      d="M3 11 11 3M5 3h6v6"
+                      stroke="#14532d"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
+              </button>
+            </div>
+          </form>
+
+          <p className="text-center text-xs text-gray-500" style={{ marginTop: "1rem" }}>
             &copy;{new Date().getFullYear()} AGORA. All rights reserved.
           </p>
         </div>
