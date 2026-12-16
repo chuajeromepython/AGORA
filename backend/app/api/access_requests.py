@@ -17,8 +17,8 @@ class HEICheck(BaseModel):
     heiName: str
     heiCode: str
     type: str
-    email: str
-    contactNumber: str
+    email: str = ""
+    contactNumber: str = ""
     address: str
     website: str = ""
     region: str
@@ -61,16 +61,17 @@ def _row_matches(row: HEI, b: HEICheck) -> bool:
         return False
     if b.type.strip() != (row.type or "").strip():
         return False
-    if b.email.strip().lower() not in _emails(row.email):
+    # Fields that are blank in our list cannot be compared, so they are skipped.
+    if _emails(row.email) and b.email.strip().lower() not in _emails(row.email):
         return False
-    if not _phone_matches(b.contactNumber, row.contact_number):
+    if _numbers(row.contact_number) and not _phone_matches(b.contactNumber, row.contact_number):
         return False
-    if _words(b.address) != _words(row.address):
+    if _words(row.address) and _words(b.address) != _words(row.address):
         return False
     if _words(b.region) != _words(row.region):
         return False
-    if b.website.strip() and _site(b.website) != _site(row.website):
-        return False  # website is optional, but if given it must match
+    if b.website.strip() and _site(row.website) and _site(b.website) != _site(row.website):
+        return False  # website is optional, but if given (and on file) it must match
     return True
 
 
@@ -82,4 +83,23 @@ def check_request(body: HEICheck, db: Session = Depends(get_db)):
         # Never tell the user "no match" when the school list simply isn't loaded.
         raise HTTPException(503, "The school list has not been loaded yet.")
     candidates = find_hei(db, body.heiName, body.heiCode)
-    return {"matched": any(_row_matches(r, body) for r in candidates)}
+    matches = [r for r in candidates if _row_matches(r, body)]
+    if not matches:
+        return {"matched": False, "missing": []}
+
+    def missing_for(row: HEI) -> list[str]:
+        """Details our list lacks for this school. The requester supplies them on the go."""
+        needed = []
+        if not _emails(row.email):
+            needed.append("email")
+        if not _numbers(row.contact_number):
+            needed.append("contactNumber")
+        if needed and not _site(row.website):
+            needed.append("website")  # optional; only asked when the extra form shows anyway
+        return needed
+
+    # If several campuses match, use the one that needs the fewest extra details.
+    missing = min((missing_for(r) for r in matches), key=len)
+    # emailVerified is False when our list has no email for the school, so the supplied
+    # address could not be checked: send that request to manual review.
+    return {"matched": True, "missing": missing, "emailVerified": "email" not in missing}
