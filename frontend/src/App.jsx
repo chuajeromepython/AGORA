@@ -20,7 +20,7 @@ import Team from "./Landing Page/Team";
 import Contact from "./Landing Page/Contact";
 
 // Other pages
-import RequestAccess from "./Request Access/RequestAccess";
+import RequestAccess from "./RequestAccess/RequestAccess";
 import Login from "./LoginPage/Login";
 
 // Temporary dashboards (replace with the real pages later)

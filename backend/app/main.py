@@ -7,12 +7,14 @@ from app.api import access_requests, admin, auth
 from app.core.config import settings
 from app.core.db import Base, engine
 import app.models  # noqa: F401  (registers tables)
+from app.services.hei_seed import seed_hei_if_empty
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     # Quick start: auto-create tables. Switch to Alembic migrations once the ERD is final.
     Base.metadata.create_all(bind=engine)
+    seed_hei_if_empty()  # loads backend/data/hei.xlsx the first time
     yield
 
 

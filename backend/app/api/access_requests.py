@@ -1,8 +1,9 @@
 """Public endpoint: checks the Request Access form against the HEI reference list."""
 import re
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
@@ -77,5 +78,8 @@ def _row_matches(row: HEI, b: HEICheck) -> bool:
 def check_request(body: HEICheck, db: Session = Depends(get_db)):
     """Returns {"matched": true/false}. Deliberately does not say which field was wrong,
     so the endpoint cannot be used to read the HEI list one field at a time."""
+    if db.scalar(select(HEI.id).limit(1)) is None:
+        # Never tell the user "no match" when the school list simply isn't loaded.
+        raise HTTPException(503, "The school list has not been loaded yet.")
     candidates = find_hei(db, body.heiName, body.heiCode)
     return {"matched": any(_row_matches(r, body) for r in candidates)}
