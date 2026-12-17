@@ -26,21 +26,34 @@ def send_verification_code(to_email: str, school_name: str, code: str, ttl_minut
         "sender": {"name": settings.brevo_sender_name, "email": settings.brevo_sender_email},
         "to": [{"email": to_email}],
         "subject": f"Your AGORA verification code: {code}",
-        "htmlContent": f"""
-<div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;color:#111">
-  <h2 style="color:#14532d;margin-bottom:8px">Verify your email</h2>
-  <p>Someone requested AGORA access for <strong>{school}</strong> using this email address.
-     Enter this code on the request page to confirm it:</p>
+                "htmlContent": f"""
+<div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;color:#111;line-height:1.5">
+  <h2 style="color:#14532d;margin-bottom:8px">Confirm your AGORA access request</h2>
+  <p>Hello,</p>
+  <p>A request for AGORA access was submitted for <strong>{school}</strong> using this
+     email address. To confirm that this address is yours, enter the code below on the
+     AGORA request page.</p>
   <p style="font-size:32px;font-weight:bold;letter-spacing:8px;background:#f7fee7;
             padding:16px;text-align:center;border-radius:8px;color:#14532d">{code}</p>
-  <p>This code expires in {ttl_minutes} minutes.</p>
-  <p style="color:#555;font-size:13px">If you didn’t make this request, you can ignore this
-     email. No account has been created.</p>
+  <p>The code expires in <strong>{ttl_minutes} minutes</strong>. Please don’t share it with anyone.</p>
+  <p><strong>What happens next:</strong> once your email is confirmed, our team will review
+     the request and contact you about the next steps.</p>
+  <hr style="border:none;border-top:1px solid #ddd;margin:24px 0">
+  <p style="color:#555;font-size:13px"><strong>Didn’t make this request?</strong> You can safely
+     ignore this email. Nothing happens unless the code is entered, and no account is created.</p>
+  <p style="color:#888;font-size:12px">This is an automated message from AGORA. Please don’t reply to it.</p>
 </div>""",
         "textContent": (
-            f"Your AGORA verification code is {code}.\n\n"
-            f"It confirms the access request for {school_name} and expires in {ttl_minutes} minutes.\n"
-            "If you didn’t make this request, ignore this email."
+            "Confirm your AGORA access request\n\n"
+            f"A request for AGORA access was submitted for {school_name} using this email address. "
+            "To confirm that this address is yours, enter this code on the AGORA request page:\n\n"
+            f"    {code}\n\n"
+            f"The code expires in {ttl_minutes} minutes. Please don’t share it with anyone.\n\n"
+            "What happens next: once your email is confirmed, our team will review the request "
+            "and contact you about the next steps.\n\n"
+            "Didn’t make this request? You can safely ignore this email. Nothing happens unless "
+            "the code is entered, and no account is created.\n\n"
+            "This is an automated message from AGORA. Please don’t reply to it."
         ),
     }
     try:
