@@ -35,6 +35,8 @@ app.include_router(access_requests.router)
 app.include_router(access_review.router)
 
 
+#sanity check
+
 @app.get("/api/health")
 def health():
     return {"status": "ok", "app": "AGORA"}
