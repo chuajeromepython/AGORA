@@ -20,5 +20,8 @@ class Settings(BaseSettings):
     verification_resend_cooldown_seconds: int = 60
     verification_max_sends_per_hour: int = 5
 
+    # Testing only: this address can be submitted again and again. Leave blank in production.
+    test_emails: str = ""  # comma-separated
+
 
 settings = Settings()

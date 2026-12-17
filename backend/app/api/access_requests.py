@@ -14,7 +14,7 @@ from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -214,6 +214,11 @@ def create_request(body: AccessRequestCreate, db: Session = Depends(get_db)):
         )
 
     email = str(body.email).strip()
+
+    # Testing only: clear earlier requests for the test address so it can be reused.
+    if email.lower() in _emails(settings.test_emails):
+        db.execute(delete(AccessRequest).where(func.lower(AccessRequest.email) == email.lower()))
+
     existing = db.scalar(
         select(AccessRequest).where(
             func.lower(AccessRequest.email) == email.lower(),

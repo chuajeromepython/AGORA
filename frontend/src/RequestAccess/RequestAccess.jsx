@@ -68,6 +68,8 @@ export default function RequestAccess() {
   const [requestId, setRequestId] = useState(null); // id returned by the server, needed to verify
   const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);
+  const [govId, setGovId] = useState(null);
+  const [staffId, setStaffId] = useState(null);
 
   // The server's message when it sent one (wrong code, too many tries...), else a fallback.
   const errorText = (err, fallback) => {
@@ -158,6 +160,20 @@ export default function RequestAccess() {
     setStatus(null);
     // The server re-checks the school and flags details that are not on our list for review.
     await createRequest(buildPayload());
+  };
+
+  const handleContinue = () => {
+    closeDialog();
+    setStatus(null);
+    setGovId(null);
+    setStaffId(null);
+    setStep("identity");
+  };
+
+  const handleIdentitySubmit = (e) => {
+    e.preventDefault();
+    // TODO: send requestId, govId and staffId to the backend once the endpoint exists.
+    setStatus({ type: "error", message: "ID upload is not connected yet." });
   };
 
   const update = (e) => {
@@ -542,6 +558,47 @@ export default function RequestAccess() {
             </div>
           </form>
 
+          {/* Identity form: shown after the email is verified */}
+          {step === "identity" && (
+            <form onSubmit={handleIdentitySubmit} className="mt-6 space-y-5">
+              <Field id="govId" label="Government-issued ID">
+                <input
+                  id="govId"
+                  type="file"
+                  accept="image/jpeg,image/png,application/pdf"
+                  onChange={(e) => setGovId(e.target.files[0] ?? null)}
+                  required
+                  className={`${inputClass} py-2`}
+                />
+              </Field>
+
+              <Field id="staffId" label="School staff ID">
+                <input
+                  id="staffId"
+                  type="file"
+                  accept="image/jpeg,image/png,application/pdf"
+                  onChange={(e) => setStaffId(e.target.files[0] ?? null)}
+                  required
+                  className={`${inputClass} py-2`}
+                />
+              </Field>
+
+              {status && (
+                <p role="status" className="rounded-lg bg-red-100 px-3.5 py-2.5 text-sm font-medium text-red-800">
+                  {status.message}
+                </p>
+              )}
+
+              <div className="flex justify-center">
+                <button
+                  type="submit"
+                  className="rounded-lg bg-green-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2"
+                >
+                  Submit
+                </button>
+              </div>
+            </form>
+          )}
           <p className="text-center text-xs text-gray-500" style={{ marginTop: "1rem" }}>
             &copy;{new Date().getFullYear()} AGORA. All rights reserved.
           </p>
@@ -580,7 +637,7 @@ export default function RequestAccess() {
                 </p>
                 <button
                   type="button"
-                  onClick={closeDialog}
+                  onClick={handleContinue}
                   className="mt-6 rounded-lg bg-green-900 px-8 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2"
                 >
                   Continue
