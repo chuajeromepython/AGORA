@@ -964,6 +964,34 @@ INSERT INTO
 SELECT id
 FROM sa;
 
+-- Team super admins (argon2 hashes, same format the FastAPI backend verifies).
+-- Passwords were handed out separately; users must change them after first login.
+WITH
+    team_sa AS (
+        INSERT INTO
+            users (
+                role,
+                email,
+                username,
+                password_hash,
+                first_name,
+                last_name,
+                must_change_password
+            )
+        SELECT 'super_admin', v.email, v.username, v.password_hash, v.first_name, v.last_name, TRUE
+        FROM (
+                VALUES
+    ('chuajeromestudent@gmail.com', 'chuajeromestudent', '$argon2id$v=19$m=65536,t=3,p=4$Xc5XxSU2sj7DmL769yzwHQ$anfiA28OzzGItGJilez/SvpBTv+EWuZZj+TDNEsXIrM', 'Jerome', 'Chua'),
+    ('ajaniciete10@gmail.com', 'ajaniciete10', '$argon2id$v=19$m=65536,t=3,p=4$KF+Ifw/w638wmdl36y0bjg$nz7joDNim/sfTa3Yi6+SbWapFA+24V+Nbjfuw6U3SAs', 'AJ', 'Aniciete'),
+    ('lucillerbnq@gmail.com', 'lucillerbnq', '$argon2id$v=19$m=65536,t=3,p=4$rpcBIuv7HbX43h/CU1foOQ$IVQKeOEOk+/54wvEYcZ/2BitMz+vVuFu+5g1r4XfZDM', 'Lucille', 'Rebenque')
+            ) AS v (email, username, password_hash, first_name, last_name)
+        RETURNING id
+    )
+INSERT INTO
+    super_admins (user_id)
+SELECT id
+FROM team_sa;
+
 -- Sample college, created by the super admin
 INSERT INTO
     colleges (
