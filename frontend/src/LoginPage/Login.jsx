@@ -5,9 +5,9 @@ import { useGoogleLogin } from "@react-oauth/google";
 import loginAnimation from "../../assets/animations/Login Animation web version.svg";
 import googleLogo from "../../assets/static_images/Google_LOGO.png";
 
-import { useAuth } from "../auth/AuthContext";
-import { loginWithGoogle, loginWithPassword } from "../auth/authApi";
-import { getRoleHome } from "../auth/roles";
+import { useAuth } from "../auth/authContext";
+import { loginWithGoogle, loginWithPassword } from "../auth/authAPI";
+import { getRoleHome } from "../auth/Roles";
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 

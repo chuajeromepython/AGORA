@@ -1,6 +1,6 @@
 import React from "react";
-import { useAuth } from "../auth/AuthContext";
-import { ROLE_LABELS } from "../auth/roles";
+import { useAuth } from "../auth/authContext";
+import { ROLE_LABELS } from "../auth/Roles";
 
 // Temporary placeholder. Replace each dashboard route in App.jsx
 // with the real page when it is ready.

@@ -21,9 +21,15 @@ def verify_password(password: str, hashed: str) -> bool:
         return False
 
 
-def create_access_token(user_id: int, role: str) -> str:
+def create_access_token(user_id: int, role: str, email: str | None = None, name: str | None = None) -> str:
     exp = datetime.now(timezone.utc) + timedelta(minutes=settings.access_token_expire_minutes)
-    return jwt.encode({"sub": str(user_id), "role": role, "exp": exp}, settings.secret_key, ALGORITHM)
+    claims = {"sub": str(user_id), "role": role, "exp": exp}
+    # Display-only claims: the frontend reads them to greet the user.
+    if email:
+        claims["email"] = email
+    if name:
+        claims["name"] = name
+    return jwt.encode(claims, settings.secret_key, ALGORITHM)
 
 
 def decode_access_token(token: str) -> dict:

@@ -3,9 +3,9 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-route
 import { GoogleOAuthProvider } from "@react-oauth/google";
 
 // Auth
-import { AuthProvider } from "./auth/AuthContext";
+import { AuthProvider } from "./auth/authContext";
 import ProtectedRoute from "./auth/ProtectedRoute";
-import { ROLES, ROLE_HOME } from "./auth/roles";
+import { ROLES, ROLE_HOME } from "./auth/Roles";
 
 // Shared components
 import Navbar from "./components/navbar";

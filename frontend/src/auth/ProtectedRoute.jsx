@@ -1,6 +1,6 @@
 import { Navigate, useLocation } from "react-router-dom";
-import { useAuth } from "./AuthContext";
-import { getRoleHome } from "./roles";
+import { useAuth } from "./authContext";
+import { getRoleHome } from "./Roles";
 
 // Usage:
 // <ProtectedRoute allowedRoles={[ROLES.FACULTY]}><FacultyPage /></ProtectedRoute>

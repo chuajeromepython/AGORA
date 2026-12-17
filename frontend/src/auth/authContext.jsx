@@ -7,7 +7,7 @@ import {
   isTokenExpired,
   setUnauthorizedHandler,
   storeToken,
-} from "./authApi";
+} from "./authAPI";
 
 const AuthContext = createContext(null);
 

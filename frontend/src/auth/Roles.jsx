@@ -1,8 +1,8 @@
 // The role values must match the "role" claim your backend puts in the JWT.
 export const ROLES = {
   SUPER_ADMIN: "super_admin",
-  SCHOOL_ADMIN: "school_admin",
-  FACULTY: "faculty",
+  SCHOOL_ADMIN: "college_admin",
+  FACULTY: "teacher",
   STUDENT: "student",
 };
 

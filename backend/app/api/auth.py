@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, EmailStr
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
@@ -31,10 +31,12 @@ def _out(u: User) -> UserOut:
 
 @router.post("/login")
 def login(body: LoginRequest, db: Session = Depends(get_db)):
-    user = db.scalar(select(User).where(User.email == body.email))
+    email = str(body.email).strip().lower()
+    user = db.scalar(select(User).where(func.lower(User.email) == email))
     if not user or not user.is_active or not verify_password(body.password, user.password_hash):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email or password")
-    return {"access_token": create_access_token(user.id, user.role.value),
+    token = create_access_token(user.id, user.role.value, email=user.email, name=user.full_name)
+    return {"access_token": token,
             "token_type": "bearer", "user": _out(user)}
 
 
