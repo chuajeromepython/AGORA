@@ -9,5 +9,16 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60
     frontend_origin: str = "http://localhost:5173"
 
+    # Brevo (transactional email). Leave blank for dev mode: codes print in the console.
+    brevo_api_key: str = ""
+    brevo_sender_email: str = ""
+    brevo_sender_name: str = "AGORA"
+
+    # Email verification code (Request Access)
+    verification_code_ttl_minutes: int = 10
+    verification_max_attempts: int = 5
+    verification_resend_cooldown_seconds: int = 60
+    verification_max_sends_per_hour: int = 5
+
 
 settings = Settings()

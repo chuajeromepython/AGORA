@@ -65,14 +65,50 @@ export default function RequestAccess() {
   const [codeError, setCodeError] = useState("");
   const [codeNotice, setCodeNotice] = useState("");
   const [verified, setVerified] = useState(false);
+  const [requestId, setRequestId] = useState(null); // id returned by the server, needed to verify
+  const [verifying, setVerifying] = useState(false);
+  const [resending, setResending] = useState(false);
 
-  const openCodeDialog = (email) => {
-    setSentTo(email);
-    setCode("");
-    setCodeError("");
-    setCodeNotice("");
-    setVerified(false);
-    setShowConfirm(true);
+  // The server's message when it sent one (wrong code, too many tries...), else a fallback.
+  const errorText = (err, fallback) => {
+    const detail = err?.response?.data?.detail;
+    return typeof detail === "string" ? detail : fallback;
+  };
+
+  const buildPayload = () => ({
+    heiName: form.heiName,
+    heiCode: form.noHeiCode ? "" : form.heiCode,
+    type: form.type,
+    email: form.email,
+    contactNumber: form.contactNumber,
+    address: form.address,
+    website: form.website,
+    region: form.region,
+  });
+
+  // Saves the request and emails the 6-digit code, then opens the code dialog.
+  const createRequest = async (payload) => {
+    try {
+      setSubmitting(true);
+      const { data } = await api.post("/access-requests", payload);
+      setRequestId(data.requestId);
+      setSentTo(data.email);
+      setCode("");
+      setCodeError("");
+      setCodeNotice("");
+      setVerified(false);
+      setShowConfirm(true);
+      setForm(initialForm);
+      setMissing([]);
+      setStep("main");
+    } catch (err) {
+      setStatus({
+        type: "error",
+        message: errorText(err, "We could not submit your request. Please try again."),
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const closeDialog = () => {
@@ -83,35 +119,45 @@ export default function RequestAccess() {
     setVerified(false);
   };
 
-  const handleVerify = (e) => {
+  const handleVerify = async (e) => {
     e.preventDefault();
     setCodeNotice("");
     if (code.length !== 6) {
       setCodeError("Enter the 6-digit code from your email.");
       return;
     }
-    // TODO: POST /access-requests/verify with { email: sentTo, code }.
-    // On failure: setCodeError(server message). On success: setVerified(true).
-    setCodeError("");
-    setVerified(true);
+    try {
+      setVerifying(true);
+      await api.post("/access-requests/verify", { requestId, code });
+      setCodeError("");
+      setVerified(true);
+    } catch (err) {
+      setCodeError(errorText(err, "We couldn’t verify the code. Please try again."));
+    } finally {
+      setVerifying(false);
+    }
   };
 
-  const handleResend = () => {
-    // TODO: POST /access-requests/resend with { email: sentTo }.
-    setCode("");
+  const handleResend = async () => {
     setCodeError("");
-    setCodeNotice("We’ve sent you a new code.");
+    setCodeNotice("");
+    try {
+      setResending(true);
+      await api.post("/access-requests/resend", { requestId });
+      setCode("");
+      setCodeNotice("We’ve sent you a new code. The old one no longer works.");
+    } catch (err) {
+      setCodeError(errorText(err, "We couldn’t send a new code. Please try again."));
+    } finally {
+      setResending(false);
+    }
   };
 
-  const handleSupplementSubmit = (e) => {
+  const handleSupplementSubmit = async (e) => {
     e.preventDefault();
-    // TODO: send the final request (form + supplied details) to the backend.
-    // Details typed here are NOT verified against the HEI list, so flag them for review.
-    console.log("Supplemented request:", { ...form, supplied: missing });
-    openCodeDialog(form.email);
-    setForm(initialForm);
-    setMissing([]);
-    setStep("main");
+    setStatus(null);
+    // The server re-checks the school and flags details that are not on our list for review.
+    await createRequest(buildPayload());
   };
 
   const update = (e) => {
@@ -131,16 +177,7 @@ export default function RequestAccess() {
       return;
     }
 
-    const payload = {
-      heiName: form.heiName,
-      heiCode: form.noHeiCode ? "" : form.heiCode,
-      type: form.type,
-      email: form.email,
-      contactNumber: form.contactNumber,
-      address: form.address,
-      website: form.website,
-      region: form.region,
-    };
+    const payload = buildPayload();
 
     try {
       setSubmitting(true);
@@ -149,8 +186,7 @@ export default function RequestAccess() {
         setMissing(data.missing);
         setStep("supplement");
       } else if (data.matched) {
-        openCodeDialog(form.email);
-        setForm(initialForm);
+        await createRequest(payload);
       } else {
         setStatus({
           type: "error",
@@ -465,6 +501,15 @@ export default function RequestAccess() {
               </Field>
             )}
 
+            {status && step === "supplement" && (
+              <p
+                role="status"
+                className="rounded-lg bg-red-100 px-3.5 py-2.5 text-sm font-medium text-red-800"
+              >
+                {status.message}
+              </p>
+            )}
+
             <div className="flex items-center justify-center gap-3">
               <button
                 type="button"
@@ -475,9 +520,10 @@ export default function RequestAccess() {
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-3 rounded-lg bg-green-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2"
+                disabled={submitting}
+                className="inline-flex items-center gap-3 rounded-lg bg-green-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Submit Request
+                {submitting ? "Submitting..." : "Submit Request"}
                 <span
                   className="flex h-6 w-6 items-center justify-center rounded-full bg-lime-300"
                   aria-hidden="true"
@@ -590,10 +636,10 @@ export default function RequestAccess() {
 
                 <button
                   type="submit"
-                  disabled={code.length !== 6}
+                  disabled={code.length !== 6 || verifying}
                   className="mt-5 w-full rounded-lg bg-green-900 px-8 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Verify
+                  {verifying ? "Verifying..." : "Verify"}
                 </button>
 
                 <p className="mt-4 text-xs leading-relaxed text-gray-500">
@@ -601,9 +647,10 @@ export default function RequestAccess() {
                   <button
                     type="button"
                     onClick={handleResend}
-                    className="font-semibold text-green-900 underline hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400"
+                    disabled={resending}
+                    className="font-semibold text-green-900 underline hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    resend the code
+                    {resending ? "sending..." : "resend the code"}
                   </button>
                   .
                 </p>
