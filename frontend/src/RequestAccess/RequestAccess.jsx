@@ -574,16 +574,16 @@ export default function RequestAccess() {
                   Email verified
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-gray-600">
-                  Thank you. Your email is confirmed. Our team will now review your
-                  request and get in touch with you at{" "}
-                  <span className="font-semibold text-gray-900">{sentTo}</span>.
+                  Thank you, your email is confirmed. The next step is to verify your
+                  identity. Please have two valid IDs ready: one government-issued ID
+                  and one school staff ID.
                 </p>
                 <button
                   type="button"
                   onClick={closeDialog}
                   className="mt-6 rounded-lg bg-green-900 px-8 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2"
                 >
-                  Done
+                  Continue
                 </button>
               </>
             ) : (
