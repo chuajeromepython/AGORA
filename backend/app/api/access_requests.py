@@ -18,6 +18,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.api.access_review import upload_token
 from app.core.config import settings
 from app.core.db import get_db
 from app.models.access_request import AccessRequest, AccessRequestStatus, utcnow
@@ -292,7 +293,7 @@ def verify_code(body: VerifyBody, db: Session = Depends(get_db)):
     req.confirm_token_hash = None  # one-time use
     req.confirm_expires_at = None
     db.commit()
-    return {"verified": True}
+    return {"verified": True, "uploadToken": upload_token(req)}
 
 
 @router.post("/resend")

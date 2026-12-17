@@ -3,6 +3,7 @@ import logo from "../../assets/static_images/AGORA_LOGO.png";
 import { useAuth } from "../auth/authContext";
 import { apiFetch } from "../auth/authAPI";
 import { ROLES, ROLE_LABELS } from "../auth/Roles";
+import AccessRequests from "./AccessRequests";
 
 // Placeholder tiles for what each role will get later.
 const UPCOMING = {
@@ -110,6 +111,8 @@ export default function RoleDashboard({ title }) {
               ))}
           </div>
         </section>
+
+        {user?.role === ROLES.SUPER_ADMIN && <AccessRequests />}
 
         {/* Coming soon */}
         <section className="mt-10">

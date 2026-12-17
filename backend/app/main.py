@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import access_requests, admin, auth, dashboard
+from app.api import access_requests, access_review, admin, auth, dashboard
 from app.core.config import settings
 from app.core.db import Base, engine
 import app.models  # noqa: F401  (registers tables)
@@ -32,6 +32,7 @@ app.include_router(auth.router)
 app.include_router(dashboard.router)
 app.include_router(admin.router)
 app.include_router(access_requests.router)
+app.include_router(access_review.router)
 
 
 @app.get("/api/health")

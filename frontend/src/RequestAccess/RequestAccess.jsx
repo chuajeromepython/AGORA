@@ -70,6 +70,8 @@ export default function RequestAccess() {
   const [resending, setResending] = useState(false);
   const [govId, setGovId] = useState(null);
   const [staffId, setStaffId] = useState(null);
+  const [uploadToken, setUploadToken] = useState("");
+  const [idsSent, setIdsSent] = useState(false);
 
   // The server's message when it sent one (wrong code, too many tries...), else a fallback.
   const errorText = (err, fallback) => {
@@ -130,7 +132,8 @@ export default function RequestAccess() {
     }
     try {
       setVerifying(true);
-      await api.post("/access-requests/verify", { requestId, code });
+      const { data } = await api.post("/access-requests/verify", { requestId, code });
+      setUploadToken(data.uploadToken);
       setCodeError("");
       setVerified(true);
     } catch (err) {
@@ -170,10 +173,26 @@ export default function RequestAccess() {
     setStep("identity");
   };
 
-  const handleIdentitySubmit = (e) => {
+  const handleIdentitySubmit = async (e) => {
     e.preventDefault();
-    // TODO: send requestId, govId and staffId to the backend once the endpoint exists.
-    setStatus({ type: "error", message: "ID upload is not connected yet." });
+    setStatus(null);
+    const body = new FormData();
+    body.append("requestId", requestId);
+    body.append("token", uploadToken);
+    body.append("govId", govId);
+    body.append("staffId", staffId);
+    try {
+      setSubmitting(true);
+      await api.post("/access-requests/documents", body);
+      setIdsSent(true);
+    } catch (err) {
+      setStatus({
+        type: "error",
+        message: errorText(err, "We couldn’t upload your IDs. Please try again."),
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const update = (e) => {
@@ -592,9 +611,10 @@ export default function RequestAccess() {
               <div className="flex justify-center">
                 <button
                   type="submit"
-                  className="rounded-lg bg-green-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2"
+                  disabled={submitting}
+                  className="rounded-lg bg-green-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2 disabled:opacity-60"
                 >
-                  Submit
+                  {submitting ? "Uploading..." : "Submit"}
                 </button>
               </div>
             </form>
@@ -604,6 +624,39 @@ export default function RequestAccess() {
           </p>
         </div>
       </section>
+
+      {/* IDs submitted dialog */}
+      {idsSent && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-5"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="sent-title"
+        >
+          <div className="w-full max-w-sm rounded-2xl bg-white p-8 text-center shadow-xl">
+            <h2 id="sent-title" className="text-2xl font-bold text-black">
+              IDs submitted for verification
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-gray-600">
+              Thank you! We&rsquo;ve received your two IDs. We check them to make sure
+              that only authorized staff can manage your school&rsquo;s account, which
+              helps protect your students&rsquo; and teachers&rsquo; records.
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-gray-600">
+              Our team will review them, which may take a few working days. We&rsquo;ll
+              email you at{" "}
+              <span className="font-semibold text-gray-900">{sentTo}</span> about the
+              next step, a short online appointment. You can safely close this page.
+            </p>
+            <Link
+              to="/"
+              className="mt-6 inline-block rounded-lg bg-green-900 px-8 py-2.5 text-sm font-semibold text-white hover:bg-green-800"
+            >
+              Back to Home
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* Verification dialog */}
       {showConfirm && (
