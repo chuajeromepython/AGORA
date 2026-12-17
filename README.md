@@ -5,96 +5,100 @@ AI-Assisted Learning Plan Generation, and Student Retention Analytics.
 ACTS Computer College - BSCS thesis, 2026.
 
 ## Current status
-The project skeleton runs. None of the thesis features are built yet.
-
 **What works now**
-- Backend (FastAPI): a health check, an interactive API page, login by
-  email and password, and role-based access control. The four roles are
-  `super_admin`, `college_admin`, `teacher` and `student`.
-- Frontend (React): a landing page with a **Setup Status** section that
-  shows whether the frontend is running and the backend is online.
-- Automated tests for the health check, login and role access (5 tests).
+- Landing page, login by email and password, and a dashboard for each role.
+- Request Access: school details are checked against the HEI list, the email is
+  verified with a code, and two IDs are uploaded.
+- Super admin review: send a Google Meet invite, then approve (creates the
+  school admin account) or reject.
 
-**What does not exist yet**
-- No user accounts, and no way to create them. The database starts empty, so
-  you cannot log in yet. (The tests create their own temporary accounts.)
-- No login page. The **Login** links on the landing page point to `/login`,
-  which does not exist yet.
-- No database migrations. Tables are created automatically when the backend
-  starts. Alembic is installed but not set up.
-- None of the planned features: classes, OCR scoring, Console, NoteBook,
-  E-Class Record, analytics. These are built on top of this skeleton, one
-  branch at a time.
+**Not working yet**
+- Google sign-in (the backend has no `/api/auth/google` endpoint).
+- Forced password change on first login.
+- Classes, OCR scoring, Console, NoteBook, E-Class Record and analytics.
 
 ## What you need installed
-| Tool | Version | Check with |
-|---|---|---|
-| Git | any recent | `git --version` |
-| Python | 3.11 or newer (3.12 and 3.14 both tested) | `python --version` |
-| Node.js | 20 or newer | `node --version` |
-
-If `python` is not recognized after installing, reinstall it and tick
-**"Add python.exe to PATH"** on the first screen.
+Git, Python 3.11 or newer, Node.js 20 or newer, and Docker Desktop (running).
+PostgreSQL is required: approving a school does not work on SQLite.
 
 ## Setup (one time)
+Commands are for Windows PowerShell.
 
-### 1. Clone the repo
+### 1. Get the code
+New copy:
 ```powershell
 git clone https://github.com/chuajeromepython/AGORA.git
 cd AGORA
 ```
+Then, until this work is merged into `main` (also for an existing copy):
+```powershell
+git fetch origin
+git switch sprint001/frontend-landing-page
+git pull
+```
+If Git complains about your uncommitted changes, run `git stash -u` first.
 
-### 2. Backend setup
+### 2. Start PostgreSQL
+```powershell
+docker compose up -d
+```
+
+### 3. Create the tables and accounts
+Wait about 10 seconds, then run these from the project folder, **before**
+starting the backend:
+```powershell
+docker compose cp backend/db db:/tmp/agora_db
+docker compose exec db psql -U agora -d agora -v ON_ERROR_STOP=1 -f /tmp/agora_db/agora_schema.sql
+docker compose exec db psql -U agora -d agora -v ON_ERROR_STOP=1 -f /tmp/agora_db/agora_access_requests.sql
+docker compose exec db psql -U agora -d agora -v ON_ERROR_STOP=1 -f /tmp/agora_db/agora_hei_data.sql
+```
+`NOTICE` messages are normal. The super admin accounts are created by
+`agora_schema.sql`; ask the repo owner privately for the passwords.
+
+**Warning:** `agora_schema.sql` wipes its tables every time it runs.
+
+Using pgAdmin instead of Docker: skip step 2, create a database named `agora`,
+and run the three files in the same order in the Query Tool.
+
+### 4. Backend setup
 ```powershell
 cd backend
 pip install -r requirements-dev.txt
 copy .env.example .env
 ```
-- `copy .env.example .env` makes your own local settings file. It is ignored
-  by Git, so it never gets uploaded. On Mac/Linux use `cp` instead of `copy`.
-- The default settings use a local SQLite database. The database file
-  (`agora.db`) is created automatically in the `backend` folder the first
-  time the backend starts. There are no accounts in it yet.
-- The `SECRET_KEY` in `.env.example` is for local development only. Use a
-  different one before deploying anywhere.
-- A virtual environment (`python -m venv .venv`) is optional. Use one if you
-  have other Python projects that might clash.
+In `backend/.env`, replace the SQLite `DATABASE_URL` line with:
+```
+DATABASE_URL=postgresql+psycopg://agora:agora_dev@localhost:5432/agora
+```
+With pgAdmin, use your own PostgreSQL username and password in that line.
 
-### 3. Frontend setup
-Open a new terminal in the project folder:
+Leave the Brevo settings blank to print verification codes and temporary
+passwords in the backend terminal. To send real emails, fill in
+`BREVO_API_KEY` and `BREVO_SENDER_EMAIL`.
+
+### 5. Frontend setup
+From the project folder:
 ```powershell
 cd frontend
 npm install
 ```
 
 ## Running the project (every time)
-The backend and frontend are two separate programs. **Each needs its own
-terminal, and both must stay open.**
+Run `git pull`, then `docker compose up -d` from the project folder.
 
-**Terminal 1 - backend** (inside the `backend` folder)
+**Terminal 1 - backend** (inside `backend`)
 ```powershell
 uvicorn app.main:app --reload
 ```
-You should see `Uvicorn running on http://127.0.0.1:8000`.
-
-**Terminal 2 - frontend** (inside the `frontend` folder)
+**Terminal 2 - frontend** (inside `frontend`)
 ```powershell
 npm run dev
 ```
-You should see `Local: http://localhost:5173/`.
+Open http://localhost:5173. The API page is at http://localhost:8000/docs.
 
-## Check that it works
-- http://localhost:5173 shows the AGORA landing page. Scroll down to **Setup
-  Status** (or click **Status** in the menu). It should show **Frontend:
-  running** and **Backend: online** in green.
-- http://localhost:8000/api/health shows `{"status":"ok","app":"AGORA"}`.
-- http://localhost:8000/docs shows the interactive API page.
-
-If it says **Backend: offline**, the backend terminal is not running. Start
-Terminal 1 again.
-
-The landing page loads its fonts and icons from the internet. Without a
-connection it still works, but looks plain and the icons are missing.
+After a pull, rerun `pip install -r requirements-dev.txt` or `npm install` if
+packages changed. If the files in `backend/db` changed, you may need to rerun
+step 3.
 
 ## Run the tests
 ```powershell
@@ -103,56 +107,23 @@ pytest
 ```
 You should see `5 passed`.
 
-## Optional: PostgreSQL
-SQLite is the default and needs no setup. To use PostgreSQL instead, start it
-with Docker from the project folder:
-```powershell
-docker compose up -d
-```
-Then in `backend/.env`, comment out the SQLite `DATABASE_URL` line and use
-the PostgreSQL one shown in `.env.example`. Restart the backend afterwards.
-
 ## Troubleshooting
 | Problem | Fix |
 |---|---|
-| `Could not open requirements file` or `No module named app` | You are in the wrong folder. Run `cd backend` first. |
-| Page says **Backend: offline** | Start the backend in its own terminal (Terminal 1 above). |
-| `pip` / `python` not recognized | Python is not on PATH. Reinstall and tick "Add to PATH". |
-| `uvicorn` not recognized | Run it as `python -m uvicorn app.main:app --reload`. |
-| Port 8000 or 5173 already in use | Close the other program using it, or restart the computer. |
-| Landing page has no icons or the wrong font | The page needs internet for fonts and icons. Check your connection. |
-| Login link shows a blank or missing page | Expected for now. There is no login page yet. |
-| `LF will be replaced by CRLF` warnings in Git | Harmless on Windows. Ignore them. |
-| `git commit` asks who you are | Run `git config --global user.name "Your Name"` and `git config --global user.email "you@example.com"`, then commit again. |
+| `No module named app` | Run `cd backend` first. |
+| Database password or role error | Another PostgreSQL may be using port 5432, or an old Docker volume has different credentials. |
+| `uvicorn` not recognized | Run `python -m uvicorn app.main:app --reload`. |
+| Port 8000 or 5173 already in use | Close the program using it. |
 
 ## Project structure
 ```
-backend/
-  app/
-    main.py          starts the API, creates tables on startup, health check
-    core/
-      config.py      settings read from .env
-      db.py          database connection
-      security.py    password hashing + login tokens
-    models/
-      user.py        the User table and the four roles
-    api/
-      auth.py        POST /api/auth/login, GET /api/auth/me
-      admin.py       GET /api/admin/ping (example admin-only route)
-      deps.py        helpers that check login and role
-  tests/
-    test_auth.py     the 5 automated tests
-  .env.example       copy to .env for your local settings
-  requirements.txt   packages the app needs
-  requirements-dev.txt   adds the test and lint tools
-frontend/
-  index.html         page shell; loads fonts and icons
-  src/main.jsx       starts React
-  src/App.jsx        the landing page and the backend status check
-  src/styles.css     all page styling
-  src/api.js         how the frontend talks to the backend
-docker-compose.yml   optional PostgreSQL
-docs/                empty for now; for the thesis proposal and diagrams
+backend/app/       API (api/), database models (models/), services (services/)
+backend/db/        PostgreSQL scripts, run in step 3
+backend/data/      HEI list (hei.xlsx)
+backend/scripts/   HEI import and export
+backend/tests/     automated tests
+frontend/src/      React pages, dashboards and login
+docker-compose.yml PostgreSQL
 ```
 
 ## Team workflow
