@@ -16,8 +16,8 @@ def client():
     Base.metadata.create_all(engine)
     Session = sessionmaker(bind=engine)
     with Session() as db:
-        db.add(User(email="t@x.com", full_name="T", role=Role.teacher, hashed_password=hash_password("pw12345")))
-        db.add(User(email="a@x.com", full_name="A", role=Role.super_admin, hashed_password=hash_password("pw12345")))
+        db.add(User(email="t@x.com", first_name="T", last_name="T", role=Role.teacher, password_hash=hash_password("pw12345")))
+        db.add(User(email="a@x.com", first_name="T", last_name="T", role=Role.super_admin, password_hash=hash_password("pw12345")))
         db.commit()
 
     def override():

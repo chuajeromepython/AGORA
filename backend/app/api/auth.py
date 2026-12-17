@@ -32,7 +32,7 @@ def _out(u: User) -> UserOut:
 @router.post("/login")
 def login(body: LoginRequest, db: Session = Depends(get_db)):
     user = db.scalar(select(User).where(User.email == body.email))
-    if not user or not user.is_active or not verify_password(body.password, user.hashed_password):
+    if not user or not user.is_active or not verify_password(body.password, user.password_hash):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email or password")
     return {"access_token": create_access_token(user.id, user.role.value),
             "token_type": "bearer", "user": _out(user)}
