@@ -60,13 +60,55 @@ export default function RequestAccess() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [step, setStep] = useState("main"); // "main" | "supplement"
   const [missing, setMissing] = useState([]); // details our list lacks for the matched school
+  const [sentTo, setSentTo] = useState(""); // email the code was sent to (the form is cleared on submit)
+  const [code, setCode] = useState("");
+  const [codeError, setCodeError] = useState("");
+  const [codeNotice, setCodeNotice] = useState("");
+  const [verified, setVerified] = useState(false);
+
+  const openCodeDialog = (email) => {
+    setSentTo(email);
+    setCode("");
+    setCodeError("");
+    setCodeNotice("");
+    setVerified(false);
+    setShowConfirm(true);
+  };
+
+  const closeDialog = () => {
+    setShowConfirm(false);
+    setCode("");
+    setCodeError("");
+    setCodeNotice("");
+    setVerified(false);
+  };
+
+  const handleVerify = (e) => {
+    e.preventDefault();
+    setCodeNotice("");
+    if (code.length !== 6) {
+      setCodeError("Enter the 6-digit code from your email.");
+      return;
+    }
+    // TODO: POST /access-requests/verify with { email: sentTo, code }.
+    // On failure: setCodeError(server message). On success: setVerified(true).
+    setCodeError("");
+    setVerified(true);
+  };
+
+  const handleResend = () => {
+    // TODO: POST /access-requests/resend with { email: sentTo }.
+    setCode("");
+    setCodeError("");
+    setCodeNotice("We’ve sent you a new code.");
+  };
 
   const handleSupplementSubmit = (e) => {
     e.preventDefault();
     // TODO: send the final request (form + supplied details) to the backend.
     // Details typed here are NOT verified against the HEI list, so flag them for review.
     console.log("Supplemented request:", { ...form, supplied: missing });
-    setShowConfirm(true);
+    openCodeDialog(form.email);
     setForm(initialForm);
     setMissing([]);
     setStep("main");
@@ -107,7 +149,7 @@ export default function RequestAccess() {
         setMissing(data.missing);
         setStep("supplement");
       } else if (data.matched) {
-        setShowConfirm(true);
+        openCodeDialog(form.email);
         setForm(initialForm);
       } else {
         setStatus({
@@ -460,7 +502,7 @@ export default function RequestAccess() {
         </div>
       </section>
 
-      {/* Confirmation dialog */}
+      {/* Verification dialog */}
       {showConfirm && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-5"
@@ -469,30 +511,111 @@ export default function RequestAccess() {
           aria-labelledby="confirm-title"
         >
           <div className="w-full max-w-sm rounded-2xl bg-white p-8 text-center shadow-xl">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-lime-300">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="m5 12.5 4.5 4.5L19 7.5"
-                  stroke="#14532d"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+            {verified ? (
+              <>
+                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-lime-300">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="m5 12.5 4.5 4.5L19 7.5"
+                      stroke="#14532d"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
+                <h2 id="confirm-title" className="mt-4 text-2xl font-bold text-black">
+                  Email verified
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-gray-600">
+                  Thank you. Your email is confirmed. Our team will now review your
+                  request and get in touch with you at{" "}
+                  <span className="font-semibold text-gray-900">{sentTo}</span>.
+                </p>
+                <button
+                  type="button"
+                  onClick={closeDialog}
+                  className="mt-6 rounded-lg bg-green-900 px-8 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2"
+                >
+                  Done
+                </button>
+              </>
+            ) : (
+              <form onSubmit={handleVerify}>
+                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-lime-300">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2" stroke="#14532d" strokeWidth="2" />
+                    <path
+                      d="m3.5 7 8.5 6.5L20.5 7"
+                      stroke="#14532d"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
+                <h2 id="confirm-title" className="mt-4 text-2xl font-bold text-black">
+                  Check your email
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-gray-600">
+                  We sent a 6-digit verification code to{" "}
+                  <span className="font-semibold text-gray-900">{sentTo}</span>. Enter
+                  it below to confirm your request. The code expires in 10 minutes.
+                </p>
+
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                  placeholder="000000"
+                  aria-label="6-digit verification code"
+                  aria-invalid={codeError ? "true" : "false"}
+                  autoFocus
+                  className="mt-5 h-12 w-full rounded-lg border border-gray-300 bg-white px-3.5 text-center text-xl font-semibold tracking-[0.4em] text-gray-900 placeholder:text-gray-300 transition focus:border-green-800 focus:outline-none focus:ring-2 focus:ring-lime-400/60"
                 />
-              </svg>
-            </span>
-            <h2 id="confirm-title" className="mt-4 text-2xl font-bold text-black">
-              Got it!
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-gray-600">
-              We&rsquo;ve sent you an email to confirm your institution&rsquo;s identity.
-            </p>
-            <button
-              type="button"
-              onClick={() => setShowConfirm(false)}
-              className="mt-6 rounded-lg bg-green-900 px-8 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2"
-            >
-              OK
-            </button>
+
+                {codeError && (
+                  <p role="alert" className="mt-2 text-sm font-medium text-red-700">
+                    {codeError}
+                  </p>
+                )}
+                {codeNotice && (
+                  <p role="status" className="mt-2 text-sm font-medium text-green-900">
+                    {codeNotice}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={code.length !== 6}
+                  className="mt-5 w-full rounded-lg bg-green-900 px-8 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  Verify
+                </button>
+
+                <p className="mt-4 text-xs leading-relaxed text-gray-500">
+                  Didn&rsquo;t get it? Check your spam folder, or{" "}
+                  <button
+                    type="button"
+                    onClick={handleResend}
+                    className="font-semibold text-green-900 underline hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400"
+                  >
+                    resend the code
+                  </button>
+                  .
+                </p>
+                <button
+                  type="button"
+                  onClick={closeDialog}
+                  className="mt-3 text-xs font-medium text-gray-500 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400"
+                >
+                  Cancel
+                </button>
+              </form>
+            )}
           </div>
         </div>
       )}
