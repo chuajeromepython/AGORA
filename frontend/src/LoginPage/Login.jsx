@@ -14,6 +14,40 @@ const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 const underlineInput =
   "w-full border-0 border-b border-black bg-transparent px-0 py-2 text-sm text-black placeholder:text-gray-400 focus:border-b-2 focus:border-green-800 focus:outline-none focus:ring-0";
 
+const googleButtonClass =
+  "mt-4 inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-700 disabled:cursor-not-allowed disabled:opacity-60";
+
+function GoogleButtonView({ onClick, disabled }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label="Sign in with Google"
+      className={googleButtonClass}
+    >
+      <img src={googleLogo} alt="" className="h-7 w-7 object-contain" />
+    </button>
+  );
+}
+
+// Calls the Google hook, so it is only rendered when a client ID is set.
+function ConfiguredGoogleButton({ disabled, onCode, onError }) {
+  const start = useGoogleLogin({
+    flow: "auth-code",
+    onSuccess: ({ code }) => onCode(code),
+    onError,
+  });
+  return <GoogleButtonView onClick={() => start()} disabled={disabled} />;
+}
+
+function GoogleButton({ disabled, onCode, onError, onNotConfigured }) {
+  if (!GOOGLE_CLIENT_ID) {
+    return <GoogleButtonView onClick={onNotConfigured} disabled={disabled} />;
+  }
+  return <ConfiguredGoogleButton disabled={disabled} onCode={onCode} onError={onError} />;
+}
+
 export default function Login() {
   const { user, login } = useAuth();
   const location = useLocation();
@@ -27,22 +61,18 @@ export default function Login() {
 
   // Students sign in with Google. The backend exchanges the code, checks that the
   // student account exists (no public sign-up) and returns the same kind of JWT.
-  const googleLogin = useGoogleLogin({
-    flow: "auth-code",
-    onSuccess: async ({ code }) => {
-      setError("");
-      setGoogleLoading(true);
-      try {
-        const data = await loginWithGoogle(code);
-        login(data.access_token);
-      } catch (err) {
-        setError(err.message || "Google sign-in failed. Please try again.");
-      } finally {
-        setGoogleLoading(false);
-      }
-    },
-    onError: () => setError("Google sign-in was cancelled or failed. Please try again."),
-  });
+  const handleGoogleCode = async (code) => {
+    setError("");
+    setGoogleLoading(true);
+    try {
+      const data = await loginWithGoogle(code);
+      login(data.access_token);
+    } catch (err) {
+      setError(err.message || "Google sign-in failed. Please try again.");
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
 
   // Already signed in (or just signed in): go to the page for their role.
   if (user) {
@@ -67,14 +97,6 @@ export default function Login() {
     }
   };
 
-  const handleGoogleSignIn = () => {
-    if (!GOOGLE_CLIENT_ID) {
-      setError("Google sign-in is not set up yet.");
-      return;
-    }
-    setError("");
-    googleLogin();
-  };
 
   return (
     <main className="flex min-h-screen flex-col bg-white text-black">
@@ -187,15 +209,12 @@ export default function Login() {
             {/* Student Google sign-in */}
             <div className="mt-8 text-center">
               <p className="text-xs">Are you a student? Sign in using Google Account.</p>
-              <button
-                type="button"
-                onClick={handleGoogleSignIn}
+              <GoogleButton
                 disabled={submitting || googleLoading}
-                aria-label="Sign in with Google"
-                className="mt-4 inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-700 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <img src={googleLogo} alt="" className="h-7 w-7 object-contain" />
-              </button>
+                onCode={handleGoogleCode}
+                onError={() => setError("Google sign-in was cancelled or failed. Please try again.")}
+                onNotConfigured={() => setError("Google sign-in is not set up yet.")}
+              />
               {googleLoading && <p className="mt-2 text-xs text-gray-600">Signing in with Google...</p>}
             </div>
           </div>
