@@ -587,7 +587,7 @@ export default function RequestAccess() {
                   accept="image/jpeg,image/png,application/pdf"
                   onChange={(e) => setGovId(e.target.files[0] ?? null)}
                   required
-                  className={`${inputClass} py-2`}
+                  className={`${inputClass} py-2 ${govId ? "file:hidden" : ""}`}
                 />
               </Field>
 
@@ -598,7 +598,7 @@ export default function RequestAccess() {
                   accept="image/jpeg,image/png,application/pdf"
                   onChange={(e) => setStaffId(e.target.files[0] ?? null)}
                   required
-                  className={`${inputClass} py-2`}
+                  className={`${inputClass} py-2 ${staffId ? "file:hidden" : ""}`}
                 />
               </Field>
 
@@ -650,7 +650,8 @@ export default function RequestAccess() {
             </p>
             <Link
               to="/"
-              className="mt-6 inline-block rounded-lg bg-green-900 px-8 py-2.5 text-sm font-semibold text-white hover:bg-green-800"
+              className="mt-6 inline-block rounded-lg bg-green-900 px-8 py-2.5 text-sm font-semibold !text-white hover:bg-green-800"
+
             >
               Back to Home
             </Link>

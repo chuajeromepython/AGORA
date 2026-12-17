@@ -41,7 +41,7 @@ def _stats(db: Session, user: User) -> list[tuple[str, int | None]]:
                 _scalar(
                     db,
                     "SELECT count(*) FROM access_requests "
-                    "WHERE status IN ('pending_email', 'email_confirmed', 'under_review', 'meeting_sent')",
+                    "WHERE status IN ('under_review', 'meeting_sent')",
                 ),
             ),
         ]

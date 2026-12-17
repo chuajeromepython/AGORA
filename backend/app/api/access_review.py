@@ -15,6 +15,7 @@ from app.core.config import settings
 from app.core.db import get_db
 from app.models import AccessRequest, AccessRequestStatus, Role, User
 from app.models.access_document import AccessDocumentType, AccessRequestDocument
+from app.services.college_account import create_college_account
 from app.services.email import EmailSendError
 from app.services.review_email import send_decision, send_meeting_invite
 
@@ -194,10 +195,11 @@ def decide(
     if not body.approve:
         allowed.append(AccessRequestStatus.under_review)
     req = _get(db, request_id, *allowed)
+    credentials = create_college_account(db, req, user.id) if body.approve else None
     req.status = AccessRequestStatus.approved if body.approve else AccessRequestStatus.rejected
     db.flush()  # fail on a database error before any email goes out
     try:
-        send_decision(req.email, req.school_name, body.approve, body.note.strip())
+        send_decision(req.email, req.school_name, body.approve, body.note.strip(), credentials)
     except EmailSendError:
         db.rollback()
         raise HTTPException(502, "The email could not be sent. Please try again.")

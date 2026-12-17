@@ -7,7 +7,7 @@ import AccessRequests from "./AccessRequests";
 
 // Placeholder tiles for what each role will get later.
 const UPCOMING = {
-  [ROLES.SUPER_ADMIN]: ["Colleges", "Access Requests", "Accounts"],
+  [ROLES.SUPER_ADMIN]: ["Colleges", "Accounts"],
   [ROLES.SCHOOL_ADMIN]: [
     "Academic Year & Semesters",
     "Departments & Programs",

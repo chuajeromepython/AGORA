@@ -54,13 +54,20 @@ def send_meeting_invite(to_email: str, school: str, meet_link: str, schedule: st
     _send(to_email, "Your AGORA verification appointment", paragraphs)
 
 
-def send_decision(to_email: str, school: str, approved: bool, note: str) -> None:
+def send_decision(
+    to_email: str, school: str, approved: bool, note: str,
+    credentials: tuple[str, str] | None = None,
+) -> None:
     if approved:
-        subject = "Your AGORA access request is approved"
+        username, password = credentials
+        login_url = f"{settings.frontend_origin}/login"
+        subject = "Congratulations! Your AGORA school account is ready"
         paragraphs = [
             "Hello,",
-            f"Good news: the access request for {school} has been approved.",
-            "We will send your account details in a separate message.",
+            f"Congratulations! {school} has been approved, and welcome to AGORA.",
+            f"Account type: School Administrator\nUsername: {username}\nTemporary password: {password}",
+            f"Log in here: {login_url}",
+            "Please keep this email private and do not share your password.",
         ]
     else:
         subject = "Update on your AGORA access request"
