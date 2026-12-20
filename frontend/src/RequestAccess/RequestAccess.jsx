@@ -43,8 +43,6 @@ const initialRequester = {
   employeeNo: "",
   mobile: "",
 };
-const [staffId, setStaffId] = useState(null);
-const [requester, setRequester] = useState(initialRequester);
 
 const inputClass =
   "h-11 w-full rounded-lg border border-gray-300 bg-white px-3.5 text-sm text-gray-900 placeholder:text-gray-400 transition focus:border-green-800 focus:outline-none focus:ring-2 focus:ring-lime-400/60 disabled:cursor-not-allowed disabled:opacity-50";
@@ -82,6 +80,7 @@ export default function RequestAccess() {
   const [resending, setResending] = useState(false);
   const [govId, setGovId] = useState(null);
   const [staffId, setStaffId] = useState(null);
+  const [requester, setRequester] = useState(initialRequester);
   const [uploadToken, setUploadToken] = useState("");
   const [idsSent, setIdsSent] = useState(false);
 
