@@ -51,7 +51,7 @@ export default function RoleDashboard({ title }) {
     };
   }, []);
 
-  const firstName = (user?.name || user?.email || "").split(" ")[0];
+  const firstName = summary?.firstName || (user?.name || user?.email || "").split(" ")[0];
   const roleLabel = ROLE_LABELS[user?.role] || user?.role;
 
   return (

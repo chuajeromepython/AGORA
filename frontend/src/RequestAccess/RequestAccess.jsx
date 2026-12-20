@@ -34,6 +34,18 @@ const HEI_TYPES = [
   "Others, Please Specify",
 ];
 
+const initialRequester = {
+  firstName: "",
+  middleInitial: "",
+  lastName: "",
+  suffix: "",
+  position: "",
+  employeeNo: "",
+  mobile: "",
+};
+const [staffId, setStaffId] = useState(null);
+const [requester, setRequester] = useState(initialRequester);
+
 const inputClass =
   "h-11 w-full rounded-lg border border-gray-300 bg-white px-3.5 text-sm text-gray-900 placeholder:text-gray-400 transition focus:border-green-800 focus:outline-none focus:ring-2 focus:ring-lime-400/60 disabled:cursor-not-allowed disabled:opacity-50";
 
@@ -170,6 +182,7 @@ export default function RequestAccess() {
     setStatus(null);
     setGovId(null);
     setStaffId(null);
+    setRequester(initialRequester);
     setStep("identity");
   };
 
@@ -179,6 +192,7 @@ export default function RequestAccess() {
     const body = new FormData();
     body.append("requestId", requestId);
     body.append("token", uploadToken);
+    Object.entries(requester).forEach(([key, value]) => body.append(key, value.trim()));
     body.append("govId", govId);
     body.append("staffId", staffId);
     try {
@@ -193,6 +207,11 @@ export default function RequestAccess() {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const updateRequester = (e) => {
+    const { name, value } = e.target;
+    setRequester((r) => ({ ...r, [name]: value }));
   };
 
   const update = (e) => {
@@ -580,6 +599,53 @@ export default function RequestAccess() {
           {/* Identity form: shown after the email is verified */}
           {step === "identity" && (
             <form onSubmit={handleIdentitySubmit} className="mt-6 space-y-5">
+              <h2 className="text-lg font-bold text-gray-900">Who is making this request?</h2>
+
+              <div className="grid gap-5 sm:grid-cols-6">
+                <div className="sm:col-span-3">
+                  <Field id="firstName" label="First name">
+                    <input id="firstName" name="firstName" type="text" autoComplete="given-name" maxLength={100}
+                      value={requester.firstName} onChange={updateRequester} required className={inputClass} />
+                  </Field>
+                </div>
+                <div className="sm:col-span-3">
+                  <Field id="lastName" label="Last name">
+                    <input id="lastName" name="lastName" type="text" autoComplete="family-name" maxLength={100}
+                      value={requester.lastName} onChange={updateRequester} required className={inputClass} />
+                  </Field>
+                </div>
+                <div className="sm:col-span-3">
+                  <Field id="middleInitial" label="Middle initial" optional>
+                    <input id="middleInitial" name="middleInitial" type="text" maxLength={3}
+                      value={requester.middleInitial} onChange={updateRequester} className={inputClass} />
+                  </Field>
+                </div>
+                <div className="sm:col-span-3">
+                  <Field id="suffix" label="Suffix" optional>
+                    <input id="suffix" name="suffix" type="text" maxLength={20} placeholder="Jr., III"
+                      value={requester.suffix} onChange={updateRequester} className={inputClass} />
+                  </Field>
+                </div>
+              </div>
+
+              <Field id="position" label="Position at the school">
+                <input id="position" name="position" type="text" maxLength={100}
+                  placeholder="e.g. Registrar, Dean, IT Head"
+                  value={requester.position} onChange={updateRequester} required className={inputClass} />
+              </Field>
+
+              <Field id="employeeNo" label="Employee / staff ID number" optional>
+                <input id="employeeNo" name="employeeNo" type="text" maxLength={50}
+                  value={requester.employeeNo} onChange={updateRequester} className={inputClass} />
+              </Field>
+
+              <Field id="mobile" label="Your mobile number">
+                <input id="mobile" name="mobile" type="tel" autoComplete="tel" maxLength={30}
+                  value={requester.mobile} onChange={updateRequester} required className={inputClass} />
+              </Field>
+
+              <h2 className="pt-2 text-lg font-bold text-gray-900">Upload your IDs</h2>
+
               <Field id="govId" label="Government-issued ID">
                 <input
                   id="govId"

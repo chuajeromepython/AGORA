@@ -45,20 +45,28 @@ def create_college_account(db: Session, req: AccessRequest, reviewer_id: int) ->
     password = secrets.token_urlsafe(9)  # 12 random characters
     user_id = db.execute(
         text(
-            "INSERT INTO users (college_id, role, email, username, password_hash, first_name, last_name, "
-            "must_change_password, is_active, created_by) "
-            "VALUES (:college, 'college_admin', :email, :username, :hash, 'School', 'Admin', TRUE, TRUE, :by) "
-            "RETURNING id"
+            "INSERT INTO users (college_id, role, email, username, password_hash, first_name, middle_name, "
+            "last_name, suffix, phone, must_change_password, is_active, created_by) "
+            "VALUES (:college, 'college_admin', :email, :username, :hash, :first, :middle, :last, :suffix, "
+            ":phone, TRUE, TRUE, :by) RETURNING id"
         ),
         {
             "college": college_id,
             "email": email,
             "username": email if len(email) <= 50 else None,  # the column holds 50 characters
             "hash": hash_password(password),
+            "first": (req.contact_first_name or "School")[:100],
+            "middle": req.contact_middle_initial,
+            "last": (req.contact_last_name or "Admin")[:100],
+            "suffix": req.contact_suffix,
+            "phone": req.contact_mobile,
             "by": reviewer_id,
         },
     ).scalar_one()
-    db.execute(text("INSERT INTO college_admins (user_id) VALUES (:u)"), {"u": user_id})
+    db.execute(
+        text("INSERT INTO college_admins (user_id, employee_no, position) VALUES (:u, :emp, :pos)"),
+        {"u": user_id, "emp": req.contact_employee_no, "pos": (req.contact_position or "Registrar")[:100]},
+    )
 
     db.execute(
         text(

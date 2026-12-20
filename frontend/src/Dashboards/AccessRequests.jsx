@@ -63,6 +63,18 @@ function RequestCard({ request, onChanged }) {
             <p className="text-sm text-gray-600">
                 {[request.schoolCode, request.email, request.contactNumber, request.address].filter(Boolean).join(" · ")}
             </p>
+            {request.requesterName && (
+                <p className="mt-2 text-sm">
+                    <span className="font-semibold">Requested by:</span> {request.requesterName}
+                    {request.requesterPosition && `, ${request.requesterPosition}`}
+                    <br />
+                    <span className="text-gray-600">
+                        {[request.requesterMobile, request.requesterEmployeeNo && `Staff ID no. ${request.requesterEmployeeNo}`]
+                            .filter(Boolean)
+                            .join(" · ")}
+                    </span>
+                </p>
+            )}
             <p className="mt-1 text-xs font-semibold text-green-900">
                 {waiting ? "Meeting link sent" : "Waiting for ID review"}
             </p>

@@ -107,6 +107,18 @@ documents_submitted_at TIMESTAMP,
     CONSTRAINT chk_approved_has_college CHECK (status <> 'approved' OR college_id IS NOT NULL)
 );
 
+-- Who is making the request (asked on the ID-upload step). Copied to the
+-- college admin's account when the request is approved.
+-- Safe to re-run; also upgrades a table created by an older copy of this file.
+ALTER TABLE access_requests
+ADD COLUMN IF NOT EXISTS contact_first_name VARCHAR(100),
+ADD COLUMN IF NOT EXISTS contact_middle_initial VARCHAR(5),
+ADD COLUMN IF NOT EXISTS contact_last_name VARCHAR(100),
+ADD COLUMN IF NOT EXISTS contact_suffix VARCHAR(20),
+ADD COLUMN IF NOT EXISTS contact_position VARCHAR(100),
+ADD COLUMN IF NOT EXISTS contact_employee_no VARCHAR(50),
+ADD COLUMN IF NOT EXISTS contact_mobile VARCHAR(30);
+
 -- One open request per email address (blocks form spam / duplicate requests)
 CREATE UNIQUE INDEX IF NOT EXISTS uq_open_access_request_email ON access_requests (LOWER(email))
 WHERE

@@ -59,6 +59,15 @@ class AccessRequest(Base):
     code_send_count: Mapped[int] = mapped_column(Integer, default=0)  # codes emailed in this window
     code_sent_at: Mapped[datetime | None] = mapped_column(DateTime)
 
+    # Who is making the request (asked on the ID-upload step)
+    contact_first_name: Mapped[str | None] = mapped_column(String(100))
+    contact_middle_initial: Mapped[str | None] = mapped_column(String(5))
+    contact_last_name: Mapped[str | None] = mapped_column(String(100))
+    contact_suffix: Mapped[str | None] = mapped_column(String(20))
+    contact_position: Mapped[str | None] = mapped_column(String(100))
+    contact_employee_no: Mapped[str | None] = mapped_column(String(50))
+    contact_mobile: Mapped[str | None] = mapped_column(String(30))
+
     review_notes: Mapped[str | None] = mapped_column(Text)
 
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

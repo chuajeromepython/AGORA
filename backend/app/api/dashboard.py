@@ -119,6 +119,7 @@ def summary(user: User = Depends(get_current_user), db: Session = Depends(get_db
 
     return {
         "role": user.role.value,
+        "firstName": user.first_name,
         "college": college,
         "semester": semester,
         "stats": [{"label": label, "value": value} for label, value in _stats(db, user)],

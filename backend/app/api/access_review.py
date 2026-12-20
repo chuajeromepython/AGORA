@@ -1,6 +1,7 @@
 """ID upload (requester) and ID review (super admin)."""
 import hashlib
 import hmac
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -52,6 +53,13 @@ def _read_id(upload: UploadFile) -> tuple[bytes, str, str]:
 def upload_documents(
     requestId: int = Form(...),
     token: str = Form(...),
+    firstName: str = Form(...),
+    middleInitial: str = Form(""),
+    lastName: str = Form(...),
+    suffix: str = Form(""),
+    position: str = Form(...),
+    employeeNo: str = Form(""),
+    mobile: str = Form(...),
     govId: UploadFile = File(...),
     staffId: UploadFile = File(...),
     db: Session = Depends(get_db),
@@ -63,6 +71,16 @@ def upload_documents(
         or not hmac.compare_digest(token.encode(), upload_token(req).encode())
     ):
         raise HTTPException(400, "This request can\u2019t accept uploads.")
+
+    first, last, position = firstName.strip(), lastName.strip(), position.strip()
+    initial = middleInitial.strip().rstrip(".").upper()
+    mobile = mobile.strip()
+    if not (first and last and position):
+        raise HTTPException(422, "Please enter your first name, last name and position.")
+    if len(initial) > 3 or len(first) > 100 or len(last) > 100 or len(position) > 100:
+        raise HTTPException(422, "One of your answers is too long.")
+    if len(re.sub(r"\D", "", mobile)) < 7 or len(mobile) > 30:
+        raise HTTPException(422, "Please enter a valid mobile number.")
 
     files = {
         AccessDocumentType.government_id: (govId, _read_id(govId)),
@@ -86,6 +104,13 @@ def upload_documents(
         doc.size_bytes = len(data)
         db.add(doc)
 
+    req.contact_first_name = first
+    req.contact_middle_initial = initial or None
+    req.contact_last_name = last
+    req.contact_suffix = suffix.strip()[:20] or None
+    req.contact_position = position
+    req.contact_employee_no = employeeNo.strip()[:50] or None
+    req.contact_mobile = mobile
     req.status = AccessRequestStatus.under_review
     db.commit()
     return {"submitted": True}
@@ -132,6 +157,17 @@ def list_requests(user: User = Depends(super_admin), db: Session = Depends(get_d
             "email": r.email,
             "contactNumber": r.contact_number,
             "address": r.address,
+            "requesterName": " ".join(
+                p for p in (
+                    r.contact_first_name,
+                    f"{r.contact_middle_initial}." if r.contact_middle_initial else None,
+                    r.contact_last_name,
+                    r.contact_suffix,
+                ) if p
+            ) or None,
+            "requesterPosition": r.contact_position,
+            "requesterEmployeeNo": r.contact_employee_no,
+            "requesterMobile": r.contact_mobile,
             "reviewNotes": r.review_notes,
         }
         for r in rows
