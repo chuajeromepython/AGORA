@@ -14,6 +14,12 @@ class Settings(BaseSettings):
     brevo_sender_email: str = ""
     brevo_sender_name: str = "AGORA"
 
+    # Landing page contact form. Messages are sent FROM this address (it must be a verified
+    # sender in Brevo) and delivered to the recipient, which defaults to the same inbox.
+    contact_sender_email: str = "matienzo.dentalclinic@gmail.com"
+    contact_sender_name: str = "AGORA Contact Form"
+    contact_recipient_email: str = "matienzo.dentalclinic@gmail.com"
+
     # Email verification code (Request Access)
     verification_code_ttl_minutes: int = 10
     verification_max_attempts: int = 5

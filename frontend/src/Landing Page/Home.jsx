@@ -24,6 +24,7 @@ import ocrImg from "../../assets/static_images/OCR-based.png";
 
 // CTA banner image
 import bottomAsset from "../../assets/static_images/bottom_asset.png";
+import ContactSection from "./ContactSection";
 
 const techStack = [
   { name: "React", src: reactLogo },
@@ -78,9 +79,8 @@ const features = [
 function ArrowCircle({ dark = false }) {
   return (
     <span
-      className={`flex h-6 w-6 items-center justify-center rounded-full ${
-        dark ? "bg-green-900" : "bg-lime-300"
-      }`}
+      className={`flex h-6 w-6 items-center justify-center rounded-full ${dark ? "bg-green-900" : "bg-lime-300"
+        }`}
       aria-hidden="true"
     >
       <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
@@ -190,11 +190,10 @@ export default function Home() {
           {features.map((f) => (
             <article
               key={f.title}
-              className={`flex flex-col rounded-2xl border p-6 ${
-                f.tone === "lime"
-                  ? "border-lime-400 bg-lime-200"
-                  : "border-gray-200 bg-gray-50"
-              }`}
+              className={`flex flex-col rounded-2xl border p-6 ${f.tone === "lime"
+                ? "border-lime-400 bg-lime-200"
+                : "border-gray-200 bg-gray-50"
+                }`}
             >
               <img
                 src={f.img}
@@ -241,6 +240,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <ContactSection />
     </main>
   );
 }
