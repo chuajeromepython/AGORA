@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api";
-
+import requestAnimation from "../../assets/animations/RequestAccessAnimation.svg";
 // Replace with the real duration (for example "90 days") before publishing.
 const RETENTION_PERIOD = "30 days";
 
@@ -264,8 +264,18 @@ export default function RequestAccess() {
         aria-hidden="true"
         className="hidden items-center justify-center bg-lime-50 lg:flex"
       >
-        {/* TODO: drop the animated graphic here, e.g.
-            <img src={requestAnimation} alt="" className="w-4/5 max-w-xl" /> */}
+      
+      {/* LEFT: animation, fixed in place while the form scrolls */}
+      <aside
+        aria-hidden="true"
+        className="hidden bg-lime-50 lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-1/2 lg:items-center lg:justify-center lg:p-10"
+      >
+        <img
+          src={requestAnimation}
+          alt=""
+          className="h-full max-h-full w-full max-w-full object-contain"
+        />
+      </aside>
       </aside>
 
       {/* RIGHT: form */}
@@ -715,7 +725,7 @@ export default function RequestAccess() {
             </p>
             <Link
               to="/"
-              className="mt-6 inline-block rounded-lg bg-green-900 px-8 py-2.5 text-sm font-semibold !text-white hover:bg-green-800"
+              className="mt-6 inline-block rounded-lg bg-green-900 px-8 py-2.5 text-sm font-semibold text-white! hover:bg-green-800"
 
             >
               Back to Home

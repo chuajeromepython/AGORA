@@ -140,7 +140,7 @@ export default function Home() {
             </Link>
             <Link
               to="/team"
-              className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-3 text-sm font-semibold !text-black hover:!text-black transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2"
+              className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-3 text-sm font-semibold text-black! hover:text-black! transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2"
             >
               <UsersIcon />
               Meet the Team
@@ -223,7 +223,7 @@ export default function Home() {
             </p>
             <Link
               to="/request-access"
-              className="mt-5 inline-flex items-center gap-3 rounded-lg bg-lime-300 px-4 py-2.5 text-sm font-semibold !text-green-950 hover:!text-green-950 transition-colors hover:bg-lime-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-green-900"
+              className="mt-5 inline-flex items-center gap-3 rounded-lg bg-lime-300 px-4 py-2.5 text-sm font-semibold text-green-950! hover:text-green-950! transition-colors hover:bg-lime-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-green-900"
             >
               Request Access
               <ArrowCircle dark />

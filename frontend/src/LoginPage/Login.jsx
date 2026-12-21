@@ -12,10 +12,12 @@ import { getRoleHome } from "../auth/Roles";
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
 const inputClass =
-  "h-11 w-full rounded-lg border border-gray-300 bg-white px-3.5 text-sm text-gray-900 placeholder:text-gray-400 transition focus:border-green-800 focus:outline-none focus:ring-2 focus:ring-lime-400/60 disabled:cursor-not-allowed disabled:opacity-50";
+  "h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-sm text-gray-900 placeholder:text-gray-400 shadow-sm transition focus:border-green-700 focus:outline-none focus:ring-2 focus:ring-lime-400/60 disabled:cursor-not-allowed disabled:opacity-50";
+
+const labelClass = "text-sm font-semibold text-gray-900";
 
 const googleButtonClass =
-  "mt-4 inline-flex h-11 w-11 items-center justify-center rounded-lg border border-gray-300 bg-white transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex h-12 w-12 items-center justify-center rounded-full border border-gray-300 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 active:translate-y-0 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60";
 
 function GoogleButtonView({ onClick, disabled }) {
   return (
@@ -97,25 +99,35 @@ export default function Login() {
     }
   };
 
-
   return (
     <main className="flex min-h-screen flex-col bg-white text-gray-900 lg:grid lg:grid-cols-2">
-      {/* Illustration panel */}
-      <aside className="order-2 flex items-center justify-center bg-lime-50 px-6 py-10 lg:order-1 lg:py-0">
-        <img
-          src={loginAnimation}
-          alt="Illustration of a teacher working beside a calendar and timer"
-          className="w-full max-w-xs lg:max-w-md"
-        />
+      {/* Light green panel with the animation */}
+      <aside className="order-2 flex flex-col items-center justify-center gap-8 bg-lime-50 px-6 py-12 lg:order-1 lg:py-0">
+        <div className="flex h-64 w-full max-w-md items-center justify-center sm:h-80 lg:h-104">
+          <img
+            src={loginAnimation}
+            alt="Illustration of a teacher working beside a calendar and timer"
+            className="h-full w-full object-contain"
+          />
+        </div>
+
+        <div className="flex flex-col items-center gap-2 text-center">
+          <p className="text-xl font-semibold text-green-900">
+            Welcome back to AGORA
+          </p>
+          <p className="max-w-xs text-sm leading-relaxed text-gray-700">
+            Assess smarter. Teach faster. Support every student.
+          </p>
+        </div>
       </aside>
 
       {/* Form */}
-      <section className="order-1 flex justify-center px-5 py-8 sm:px-10 sm:py-12 lg:order-2">
-        <div className="w-full max-w-lg">
+      <section className="order-1 flex items-center justify-center px-5 py-10 sm:px-10 sm:py-12 lg:order-2">
+        <div className="flex w-full max-w-md flex-col gap-8">
           {/* Back link */}
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-green-900 hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400"
+            className="inline-flex items-center gap-2 self-start text-sm font-medium text-green-900! transition-colors hover:text-green-700! focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400"
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-lime-300 text-green-900">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -132,22 +144,25 @@ export default function Login() {
           </Link>
 
           {/* Heading */}
-          <h1 className="mt-8 text-3xl font-bold tracking-tight text-black sm:text-4xl">
-            Sign <span className="text-lime-500">In</span>
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-gray-600">
-            For Super Administrators, School Administrators and Faculty Members.
-          </p>
+          <header className="flex flex-col gap-3">
+            <h1 className="text-3xl font-bold tracking-tight text-black sm:text-4xl">
+              Sign <span className="text-lime-500">In</span>
+            </h1>
+            <p className="text-sm leading-relaxed text-gray-600">
+              For Super Administrators, School Administrators and Faculty Members.
+            </p>
+          </header>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-            <div>
-              <label htmlFor="email" className="mb-1.5 block text-sm font-semibold text-gray-900">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="email" className={labelClass}>
                 Email Address
               </label>
               <input
                 id="email"
                 type="email"
                 autoComplete="email"
+                placeholder="you@school.edu.ph"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -155,8 +170,8 @@ export default function Login() {
               />
             </div>
 
-            <div>
-              <label htmlFor="password" className="mb-1.5 block text-sm font-semibold text-gray-900">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="password" className={labelClass}>
                 Password
               </label>
               <div className="relative">
@@ -167,21 +182,21 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className={`${inputClass} pr-14`}
+                  className={`${inputClass} pr-16`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-green-900 hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-green-900 transition-colors hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? "Hide" : "Show"}
                 </button>
               </div>
-              <div className="mt-3 text-right">
+              <div className="flex justify-end pt-1">
                 <Link
                   to="/forgot-password"
-                  className="text-sm font-medium text-green-900 hover:text-green-700 hover:underline"
+                  className="text-sm font-medium text-green-900! transition-colors hover:text-green-700! hover:underline"
                 >
                   Forgot Password
                 </Link>
@@ -191,50 +206,52 @@ export default function Login() {
             {error && (
               <p
                 role="alert"
-                className="rounded-lg bg-red-100 px-3.5 py-2.5 text-sm font-medium text-red-800"
+                className="rounded-xl bg-red-100 px-4 py-3 text-sm font-medium text-red-800"
               >
                 {error}
               </p>
             )}
 
-            <div className="flex justify-center">
-              <button
-                type="submit"
-                disabled={submitting || googleLoading}
-                className="inline-flex items-center gap-3 rounded-lg bg-green-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            <button
+              type="submit"
+              disabled={submitting || googleLoading}
+              className="inline-flex w-full items-center justify-center gap-3 rounded-xl bg-green-900 px-6 py-3.5 text-sm font-semibold text-white! shadow-sm transition-all hover:-translate-y-0.5 hover:bg-green-800 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2 active:translate-y-0 active:scale-[0.98] active:bg-green-950 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {submitting ? "Signing in..." : "Login"}
+              <span
+                className="flex h-6 w-6 items-center justify-center rounded-full bg-lime-300"
+                aria-hidden="true"
               >
-                {submitting ? "Signing in..." : "Login"}
-                <span
-                  className="flex h-6 w-6 items-center justify-center rounded-full bg-lime-300"
-                  aria-hidden="true"
-                >
-                  <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
-                    <path
-                      d="M3 11 11 3M5 3h6v6"
-                      stroke="#14532d"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </span>
-              </button>
-            </div>
+                <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
+                  <path
+                    d="M3 11 11 3M5 3h6v6"
+                    stroke="#14532d"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            </button>
           </form>
 
           {/* Student Google sign-in */}
-          <div className="mt-8 border-t border-gray-200 pt-6 text-center">
-            <p className="text-sm text-gray-600">Are you a student? Sign in using Google Account.</p>
+          <div className="flex flex-col items-center gap-4 rounded-2xl bg-lime-50 p-6 text-center">
+            <p className="text-sm text-gray-700">
+              Are you a student? Sign in using Google Account.
+            </p>
             <GoogleButton
               disabled={submitting || googleLoading}
               onCode={handleGoogleCode}
               onError={() => setError("Google sign-in was cancelled or failed. Please try again.")}
               onNotConfigured={() => setError("Google sign-in is not set up yet.")}
             />
-            {googleLoading && <p className="mt-2 text-xs text-gray-600">Signing in with Google...</p>}
+            {googleLoading && (
+              <p className="text-xs text-gray-600">Signing in with Google...</p>
+            )}
           </div>
 
-          <p className="mt-10 text-center text-xs text-gray-800">
+          <p className="text-center text-xs text-gray-600">
             &copy;{new Date().getFullYear()} AGORA. All rights reserved.
           </p>
         </div>

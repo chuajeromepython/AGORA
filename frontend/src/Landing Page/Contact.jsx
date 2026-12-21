@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api";
 
-// CTA-style side image (same asset the Home page banner uses)
-import bottomAsset from "../../assets/static_images/bottom_asset.png";
+// Animation shown in the green box
+import contactAnimation from "../../assets/animations/ContactAnimation.svg";
 
 const ROLES = ["Teacher", "Administrator", "Student", "Researcher", "Other"];
 const SUBJECTS = ["Demo Request", "Feedback", "Collaboration", "API Access", "Other"];
@@ -20,13 +20,17 @@ const initialForm = {
 };
 
 const inputClass =
-  "h-11 w-full rounded-lg border border-gray-300 bg-white px-3.5 text-sm text-gray-900 placeholder:text-gray-400 transition focus:border-green-800 focus:outline-none focus:ring-2 focus:ring-lime-400/60 disabled:cursor-not-allowed disabled:opacity-50";
+  "h-11 w-full rounded-xl border border-lime-200 bg-white px-3.5 text-sm text-gray-900 placeholder:text-gray-400 shadow-sm transition focus:border-green-700 focus:outline-none focus:ring-2 focus:ring-lime-400/60 disabled:cursor-not-allowed disabled:opacity-50";
 
-const labelClass = "mb-1.5 block text-sm font-semibold text-gray-900";
+const labelClass = "text-sm font-semibold text-gray-900";
+
+// "!" keeps the color even if a global stylesheet sets a color on links.
+const greenLink =
+  "font-medium !text-lime-500 underline-offset-2 transition-colors hover:!text-lime-600 hover:underline";
 
 function Field({ id, label, children }) {
   return (
-    <div>
+    <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className={labelClass}>
         {label}
       </label>
@@ -53,25 +57,6 @@ function ChevronDown() {
         strokeLinejoin="round"
       />
     </svg>
-  );
-}
-
-function ArrowCircle() {
-  return (
-    <span
-      className="flex h-6 w-6 items-center justify-center rounded-full bg-lime-300"
-      aria-hidden="true"
-    >
-      <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
-        <path
-          d="M3 11 11 3M5 3h6v6"
-          stroke="#14532d"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </span>
   );
 }
 
@@ -122,53 +107,74 @@ export default function Contact() {
 
   return (
     <main className="bg-white text-black">
-      <section className="mx-auto max-w-7xl px-4 pb-14 pt-10 sm:px-6 lg:px-8 lg:pt-16">
+      <section className="mx-auto flex max-w-6xl flex-col gap-10 px-4 pb-16 pt-10 sm:px-6 lg:px-8 lg:pt-14">
         {/* Heading */}
-        <div className="text-center">
-          <span className="inline-block rounded-md bg-lime-300 px-3 py-1 text-xs font-semibold text-green-900">
-            Contact
-          </span>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-            Get in <span className="text-lime-500">Touch</span>
+        <header className="flex flex-col gap-3">
+          <h1 className="text-3xl font-semibold text-lime-500 sm:text-4xl">
+            Contact Us
           </h1>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-gray-600">
-            Want a demo, have feedback, or interested in working with us? Send
-            us a message and we will reply by email.
+          <p className="text-xl font-semibold leading-snug sm:text-2xl">
+            <span className="block">
+              Interested in{" "}
+              <Link to="/" className={greenLink}>
+                AGORA
+              </Link>
+              ?
+            </span>
+            <span className="block">Get in touch.</span>
           </p>
-        </div>
+        </header>
 
-        <div className="mt-10 grid items-stretch gap-5 md:grid-cols-[1fr_1.5fr]">
+        <div className="grid items-stretch gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
           {/* Side banner, same look as the Home page call-to-action */}
-          <aside className="flex flex-col justify-between gap-6 overflow-hidden rounded-2xl border-2 border-green-500 bg-green-900 p-6 text-white sm:p-7">
-            <div>
+          <aside className="flex flex-col justify-between gap-8 overflow-hidden rounded-3xl border-2 border-green-500 bg-green-900 p-6 text-white shadow-sm sm:p-8">
+            <div className="flex flex-col gap-4">
+              <span className="h-1 w-12 rounded-full bg-lime-300" aria-hidden="true" />
               <h2 className="text-xl font-bold leading-tight sm:text-2xl">
                 We&rsquo;d Love To Hear From You
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-green-100">
-                Tell us who you are and what you need. Schools that want to
-                start using AGORA can also use{" "}
-                <Link
-                  to="/request-access"
-                  className="font-semibold text-lime-300 underline hover:text-lime-200"
-                >
-                  Request Access
-                </Link>
-                .
+              <p className="text-sm leading-relaxed text-green-100">
+                Tell us who you are and what you need, and we will reply by
+                email.
               </p>
+
+              <div className="flex flex-col gap-2 pt-1">
+                <p className="text-xs font-semibold uppercase tracking-wide text-lime-300">
+                  You can write to us about
+                </p>
+                <ul className="flex flex-wrap gap-2">
+                  {SUBJECTS.map((s) => (
+                    <li
+                      key={s}
+                      className="rounded-full border border-green-600 bg-green-800 px-3 py-1 text-xs font-medium text-lime-200"
+                    >
+                      {s}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
-            <div className="flex justify-center md:justify-start">
+
+            {/* Fixed-height box, so the animation always has room to show */}
+            <div className="flex h-56 w-full items-center justify-center sm:h-64">
               <img
-                src={bottomAsset}
-                alt=""
-                className="h-auto w-28 sm:w-36 md:w-40"
-                loading="lazy"
+                src={contactAnimation}
+                alt="Illustration of a person sending a message"
+                className="h-full w-full object-contain"
               />
             </div>
           </aside>
 
           {/* Form card */}
-          <div className="rounded-2xl border border-gray-200 bg-gray-50 p-6 sm:p-7">
-            <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="flex flex-col gap-6 rounded-3xl border border-lime-200 bg-lime-100 p-6 shadow-sm sm:p-8">
+            <div className="flex flex-col items-center gap-3">
+              <h2 className="text-center text-xl font-semibold text-green-900 sm:text-2xl">
+                Fill Out The Contact Form
+              </h2>
+              <span className="h-1 w-12 rounded-full bg-lime-400" aria-hidden="true" />
+            </div>
+
+            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
               <div className="grid gap-5 sm:grid-cols-2">
                 <Field id="fullName" label="Full Name">
                   <input
@@ -272,16 +278,16 @@ export default function Contact() {
                 <textarea
                   id="message"
                   name="message"
-                  rows={5}
+                  rows={6}
                   placeholder="How can we help?"
                   minLength={10}
                   maxLength={MESSAGE_MAX}
                   value={form.message}
                   onChange={update}
                   required
-                  className="w-full resize-y rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 transition focus:border-green-800 focus:outline-none focus:ring-2 focus:ring-lime-400/60 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full resize-y rounded-xl border border-lime-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 shadow-sm transition focus:border-green-700 focus:outline-none focus:ring-2 focus:ring-lime-400/60 disabled:cursor-not-allowed disabled:opacity-50"
                 />
-                <p className="mt-1 text-right text-xs text-gray-500">
+                <p className="text-right text-xs text-gray-600">
                   {form.message.length}/{MESSAGE_MAX}
                 </p>
               </Field>
@@ -289,7 +295,7 @@ export default function Contact() {
               {/* Honeypot: people never see or tab to this field */}
               <div
                 aria-hidden="true"
-                className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+                className="absolute left-[-9999px] h-0 w-0 overflow-hidden"
               >
                 <label htmlFor="website">Leave this field empty</label>
                 <input
@@ -306,8 +312,8 @@ export default function Contact() {
               {status && (
                 <p
                   role="status"
-                  className={`rounded-lg px-3.5 py-2.5 text-sm font-medium ${status.type === "success"
-                      ? "bg-lime-100 text-green-900"
+                  className={`rounded-xl px-3.5 py-2.5 text-sm font-medium ${status.type === "success"
+                      ? "bg-white text-green-900 ring-1 ring-lime-300"
                       : "bg-red-100 text-red-800"
                     }`}
                 >
@@ -315,17 +321,28 @@ export default function Contact() {
                 </p>
               )}
 
-              <div className="flex justify-center">
+              <div className="flex justify-center pt-1">
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-3 rounded-lg bg-green-900 px-6 py-3 text-sm font-semibold !text-white hover:!text-white transition-colors hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-lg bg-green-900 px-12 py-3 text-sm font-semibold text-white! shadow-sm transition-colors hover:bg-green-800 hover:text-white! focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2 focus-visible:ring-offset-lime-100 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {submitting ? "Sending..." : "Send Message"}
-                  <ArrowCircle />
+                  {submitting ? "Sending..." : "Submit"}
                 </button>
               </div>
             </form>
+
+            <p className="text-center text-sm italic leading-relaxed text-gray-800">
+              <span className="block sm:inline">
+                Request Access To System&rsquo;s Features and Capability?
+              </span>{" "}
+              <Link
+                to="/request-access"
+                className="font-semibold underline underline-offset-2 text-green-900! hover:text-green-700!"
+              >
+                Check out here.
+              </Link>
+            </p>
           </div>
         </div>
       </section>

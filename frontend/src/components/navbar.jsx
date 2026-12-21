@@ -11,6 +11,39 @@ const links = [
   { label: "Contact", to: "/contact" },
 ];
 
+/*
+  Nav link animation
+  - Hover: the link lifts a little and a green underline slides in from the left.
+  - Click: the link presses down (shrinks) and the underline turns dark green.
+  - Current page: the underline stays visible.
+  "!" keeps the colors even if a global stylesheet sets a color on links.
+*/
+const navLinkBase =
+  "relative inline-block pb-1 text-sm font-semibold " +
+  "transition-[transform,color] duration-200 ease-out " +
+  "hover:-translate-y-0.5 active:translate-y-0 active:scale-95 " +
+  "after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:origin-left " +
+  "after:rounded-full after:bg-lime-500 after:transition-[transform,background-color] after:duration-300 after:ease-out " +
+  "active:after:bg-green-800 " +
+  "motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 motion-reduce:after:transition-none";
+
+const underline = (isActive) =>
+  isActive ? "after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-100";
+
+/*
+  Login button colors
+  - Static:  dark green
+  - Hover:   brighter green, lifts slightly
+  - Clicked: deepest green, presses down
+*/
+const loginButton =
+  "group inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold shadow-sm " +
+  "bg-green-900 hover:bg-green-700 active:bg-green-950 " +
+  "transition-[transform,background-color,box-shadow] duration-200 ease-out " +
+  "hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-95 active:shadow-none " +
+  "focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2 " +
+  "motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
+
 function ArrowIcon() {
   return (
     <svg
@@ -19,6 +52,7 @@ function ArrowIcon() {
       viewBox="0 0 14 14"
       fill="none"
       aria-hidden="true"
+      className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-active:translate-x-1 group-active:-translate-y-1 motion-reduce:transform-none"
     >
       <path
         d="M3 11 11 3M5 3h6v6"
@@ -35,13 +69,13 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
 
   const linkClass = ({ isActive }) =>
-    `text-sm font-semibold transition-colors hover:text-green-700 ${
-      isActive ? "text-green-700" : "text-black"
+    `${navLinkBase} ${underline(isActive)} hover:!text-green-700 active:!text-green-900 ${
+      isActive ? "!text-green-700" : "!text-black"
     }`;
 
   const requestClass = ({ isActive }) =>
-    `text-sm font-semibold transition-colors hover:text-green-700 ${
-      isActive ? "text-green-700" : "text-lime-500"
+    `${navLinkBase} ${underline(isActive)} hover:!text-green-700 active:!text-green-900 ${
+      isActive ? "!text-green-700" : "!text-lime-500"
     }`;
 
   return (
@@ -72,11 +106,9 @@ export default function Navbar() {
           <NavLink to="/request-access" className={requestClass}>
             Request Access
           </NavLink>
-          <Link
-            to="/login"
-            className="inline-flex items-center gap-2 rounded-md bg-green px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-black-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2"
-          >
-            Login
+          <Link to="/login" className={loginButton}>
+            {/* The label sits in its own span so a global link color can't turn it dark */}
+            <span className="text-white">Login</span>
             <ArrowIcon />
           </Link>
         </div>
@@ -84,7 +116,7 @@ export default function Navbar() {
         {/* Mobile toggle */}
         <button
           type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md text-black hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 md:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-md text-black transition-transform duration-150 hover:bg-gray-100 active:scale-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 md:hidden"
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? "Close menu" : "Open menu"}
@@ -111,8 +143,8 @@ export default function Navbar() {
                 end={l.to === "/"}
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
-                  `rounded-md px-3 py-2 text-sm font-semibold hover:bg-gray-50 ${
-                    isActive ? "text-green-700" : "text-black"
+                  `rounded-md px-3 py-2 text-sm font-semibold transition-all duration-150 hover:translate-x-1 hover:bg-lime-50 active:scale-[0.98] active:bg-lime-100 ${
+                    isActive ? "!text-green-700" : "!text-black"
                   }`
                 }
               >
@@ -122,16 +154,16 @@ export default function Navbar() {
             <NavLink
               to="/request-access"
               onClick={() => setOpen(false)}
-              className="rounded-md px-3 py-2 text-sm font-semibold text-lime-600 hover:bg-gray-50"
+              className="rounded-md px-3 py-2 text-sm font-semibold !text-lime-600 transition-all duration-150 hover:translate-x-1 hover:bg-lime-50 active:scale-[0.98] active:bg-lime-100"
             >
               Request Access
             </NavLink>
             <Link
               to="/login"
               onClick={() => setOpen(false)}
-              className="mt-2 inline-flex items-center justify-center gap-2 rounded-md bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-900"
+              className="group mt-2 inline-flex items-center justify-center gap-2 rounded-md bg-green-900 px-4 py-2.5 text-sm font-semibold shadow-sm transition-all duration-200 hover:bg-green-700 active:scale-[0.98] active:bg-green-950"
             >
-              Login
+              <span className="text-white">Login</span>
               <ArrowIcon />
             </Link>
           </div>
